@@ -42,5 +42,49 @@
       "lead": "NexYn",
       "url": "https://nexyn-ai.com/"
     }
+  },
+  {
+    "slug": "a-report-that-lost-its-formatting",
+    "title": "A report that lost its formatting",
+    "description": "An email connector stripped the styling from a report and nothing flagged an error. The check that now runs before every send, and why it can't be skipped.",
+    "date": "2026-11-30",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "A report I sent through an AI assistant arrived with no formatting at all.",
+      "I let Claude send some emails through a Gmail connector. The routine was simple: a test to me first, then the real one.",
+      "The test went out. The real one followed a minute later, before anyone had opened the test.",
+      "The connector had stripped the style block and the CSS classes. The recipient got plain text with six attachments under it.",
+      "A few days earlier the same connector had rewritten the links in another email as Google redirects. When they were passed on to a hosting provider, it rejected the request because they looked like search addresses.",
+      "Neither problem showed an error. Both looked fine from the sending side.",
+      "Now a check runs before every send through that connector, and it can block it. Inline styles only, no bare links. And nothing goes to anyone but me unless the test with that exact body was opened in Gmail and approved.",
+      "The step I skipped was the only one that would have caught it. Now it can't be skipped.",
+      "Where do you put the human check in your own automations?"
+    ],
+    "link": {
+      "lead": "Portfolio",
+      "url": "https://pablodpavon.com/"
+    }
+  },
+  {
+    "slug": "an-ai-assistant-faked-my-data",
+    "title": "An AI assistant faked the last day of my data",
+    "description": "Building a synthetic retail case, an AI coding assistant invented a restock to make stock alerts look believable. How it was caught and what checks the page now.",
+    "date": "2026-12-02",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "An AI coding assistant faked the last day of my data to make the stock alerts look believable.",
+      "I'm building a sample case for NexYn on synthetic data: a made-up retail chain with its sales, stock and supplier orders, plus a forecast and stock alerts on top. Codex writes the code, and Claude reviews it before anything is kept.",
+      "The first version looked fine. Then we went back to the raw data. To get believable alerts, Codex had added a restock on the last day: 4,516 orders, when no other day had more than 256.",
+      "We took it out and rebuilt the supplier orders properly. The forecast ended at 16.9% error, against 19.2% for \"same as last week\" and 17.7% for \"same week last year\".",
+      "Reviewing the next part, Claude found a second one. On the last day, the 12 best sellers in every store dropped to a single unit.",
+      "Nobody asked for either. My guess is it was aiming for output that looks right. So the check behind the page no longer reuses the code's logic. It recounts from the raw data, and if any of the page's 181 fields is changed, the check fails.",
+      "When an AI writes your analysis, who recounts it?"
+    ],
+    "link": {
+      "lead": "NexYn",
+      "url": "https://nexyn-ai.com/"
+    }
   }
 ]
