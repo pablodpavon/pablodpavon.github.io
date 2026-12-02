@@ -538,7 +538,7 @@ GEO = dict(
         ("validacion", "Cómo sé que está bien", "How I know it is right",
          checks([("Unos 8.300 tests automáticos (5.132 del pipeline y 3.204 de la web, al 26-nov) en dos versiones de Python antes de cada deploy", "About 8,300 automated tests (5,132 pipeline, 3,204 web app, as of 26 Nov) on two Python versions before every deploy"),
                  ("Backup antes de cada deploy y comparación archivo por archivo entre la Mac y el servidor", "Backup before every deploy and a file-by-file comparison between my machine and the server"),
-                 ("Ningún idioma se publica sin revisión nativa: el hebreo estuvo oculto hasta que lo revisó un hablante nativo", "No language ships without native review: Hebrew stayed hidden until a native speaker checked it"),
+                 ("Ningún idioma se publica sin revisión nativa: el hebreo sigue oculto hasta que lo termine de revisar un hablante nativo", "No language ships without native review: Hebrew stays hidden until a native speaker finishes checking it"),
                  ("Cada resultado gratis lo revisa después una tarea automática, cada seis horas; el informe pago lo revisa una persona antes de mandarlo", "Every free result is reviewed afterwards by an automatic check every six hours; the paid report is reviewed by a person before it is sent")])),
         ("resultado", "Estado", "Status",
          metrics([("good", "4", "4", "asistentes de IA consultados", "AI assistants asked", "ChatGPT, Perplexity, Claude y Google", "ChatGPT, Perplexity, Claude and Google"),
