@@ -16,7 +16,7 @@ GitHub Pages also serves them without the extension (pablodpavon.com/links), so 
 canonical URLs keep .html like the rest of the site. Called by tools/build_site.py, which writes the <head>.
 
 Sources of the numbers on /systems (all already public on this site or verified on 1-nov-2026):
-- 7,700+ tests (19-nov-2026, see /portfolio), 4 AI assistants, 98.1 %, 66 runs, 12 rules, 1,260 invoices, 12 checks, 4,060/6,500, 4 error types,
+- 8,000+ tests (8,336 on 26-nov-2026, see /portfolio), 4 AI assistants, 98.1 %, 66 runs, 12 rules, 1,260 invoices, 12 checks, 4,060/6,500, 4 error types,
   ~47,000 orders: tools/build_cases.py (the published case studies).
 - US$ 0.23 for one full scan: Diario/2026-11-01.md 00:03 (US$ 0.2333, one re-scan with 15 engine runs).
 - 155 decisions: 02_Estrategia_y_Decisiones.md (D1-D155). 197 of 197 files: GEO/CLAUDE.md (deploy of 30-oct).
@@ -184,7 +184,7 @@ SYSTEMS = [
               "Shows a business what ChatGPT, Perplexity, Claude and Google's AI answer when a customer asks about its field, and what its site is missing to be cited."),
         runs=("Cada scan corre en dos procesos de fondo: uno lee el sitio y el otro les pregunta a los motores de IA. La salud del servicio se revisa todos los días en la página de estado.",
               "Each scan runs on two background workers: one reads the site, the other asks the AI engines. The service health is checked every day on the status page."),
-        figs=[("7.700+", "7,700+", "tests antes de cada deploy", "tests before every deploy"),
+        figs=[("8.000+", "8,000+", "tests antes de cada deploy", "tests before every deploy"),
               ("US$ 0,23", "US$ 0.23", "costo de IA de un scan completo reciente", "AI cost of a recent full scan"),
               ("4", "4", "asistentes de IA consultados", "AI assistants asked")],
         links=[("proyectos/geo-scan.html", "Leer el caso", "Read the case", "case"),
@@ -463,7 +463,7 @@ def process_page() -> str:
 # - pilot: ~12 h and 7 decisions, already public on /ai-process-review; 25 claims, 21 confirmed and 4 corrected by an
 #   independent check before delivery (work log of 15-nov-2026).
 # - migration: 116 sessions on one computer and ~80 pastes in the first plan (independent review, 15-nov-2026).
-# - SearchedBy: 7,700+ tests (2,961 webapp + 4,819 pipeline in release v10c, 18-nov-2026; more in v10d);
+# - SearchedBy: 8,000+ tests (8,336 on 26-nov-2026: 5,132 pipeline + 3,204 web app);
 #   21 automated checks and the four assistants: the public home of https://searchedby.com/ (19-nov-2026).
 # - control tower: 13 projects in its database (19-nov-2026).
 # - KPI report: 4 error types, as in its case study; the runs themselves are on /status.
@@ -515,9 +515,9 @@ PF_OWN = [
                "SearchedBy: what AI assistants say when someone looks for what you sell"),
         what=("Un chequeo gratis que les hace a ChatGPT, Perplexity, Claude y la IA de Google las preguntas que haría un cliente, y muestra si nombran a tu negocio o a tu competencia. Después ofrece un informe pago, que se cobra con Stripe. Lo diseñé y lo desarrollé con Claude Code; hoy se vende junto con NexYn, el otro producto que desarrollé.",
               "A free check that asks ChatGPT, Perplexity, Claude and Google's AI the questions a customer would ask, and shows whether they name your business or your competitors. It then offers a paid report, charged through Stripe. I designed and developed it with Claude Code; today it is sold together with NexYn, the other product I developed."),
-        checks=("Antes de cada versión corren más de 7.700 pruebas automáticas, y las subidas se ensayan primero en una copia descartable, con la vuelta atrás incluida. Cada seis horas, otra tarea revisa los resultados nuevos sin gastar en las APIs y marca cualquier error grave; una persona del equipo los revisa igual.",
-                "More than 7,700 automated tests run before every release, and releases are rehearsed first on a throwaway copy, rollback included. Every six hours, another task reviews the new results without spending on the APIs and flags any serious error; a person on the team reviews them too."),
-        figs=[("7.700+", "7,700+", "pruebas automáticas antes de cada versión", "automated tests before every release"),
+        checks=("Antes de cada versión corren más de 8.000 pruebas automáticas, y las subidas se ensayan primero en una copia descartable, con la vuelta atrás incluida. Cada seis horas, otra tarea revisa los resultados nuevos sin gastar en las APIs y marca cualquier error grave; el informe pago, además, lo revisa una persona antes de mandarlo.",
+                "More than 8,000 automated tests run before every release, and releases are rehearsed first on a throwaway copy, rollback included. Every six hours, another task reviews the new results without spending on the APIs and flags any serious error; the paid report is also reviewed by a person before it is sent."),
+        figs=[("8.000+", "8,000+", "pruebas automáticas antes de cada versión", "automated tests before every release"),
               ("21", "21", "controles automáticos en el chequeo gratis", "automated checks in the free scan"),
               ("4", "4", "asistentes de IA consultados", "AI assistants asked")],
         links=[("https://searchedby.com/", "Abrir SearchedBy", "Open SearchedBy", "ext"),

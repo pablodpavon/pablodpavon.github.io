@@ -1,6 +1,6 @@
 # pablodpavon.com
 
-Portfolio of Pablo Pavon, freelance Senior Business & Data Analyst in Berlin. Static site on GitHub Pages, in English (`/`) and Spanish (`/es/`).
+Portfolio of Pablo Pavon, freelance business analyst in Berlin: AI process automation for small teams. Static site on GitHub Pages, in English (`/`) and Spanish (`/es/`).
 
 ## How it is built
 

@@ -14,6 +14,16 @@ OUT = ROOT / "src" / "proyectos"
 
 UPDATED_ES = "octubre de 2026"
 UPDATED_EN = "October 2026"
+MONTHS_ES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+
+def updated_label(c):
+    """(es, en) month of the last change of a case: its `updated` date, or the site-wide default."""
+    if not c.get("updated"):
+        return UPDATED_ES, UPDATED_EN
+    year, month = c["updated"][:4], int(c["updated"][5:7])
+    return f"{MONTHS_ES[month - 1]} de {year}", f"{MONTHS_EN[month - 1]} {year}"
 
 ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
 ICON_GH = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .6 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>'
@@ -92,7 +102,7 @@ def page(c):
   <div class="container">
     <a class="cs-back" href="../portfolio.html">{ICON_BACK}{bi('Todos los proyectos', 'All projects')}</a><br>
     <span class="pill"><span class="dot"></span>{bi(*c.get('pill', ('Caso de estudio · datos sintéticos', 'Case study · synthetic data')))}</span>
-    <span class="cs-updated">{bi('Actualizado: ' + UPDATED_ES, 'Updated: ' + UPDATED_EN)}</span>
+    <span class="cs-updated">{bi('Actualizado: ' + updated_label(c)[0], 'Updated: ' + updated_label(c)[1])}</span>
     <h1 lang="es">{c['h1_es']}</h1><h1 lang="en">{c['h1_en']}</h1>
     <p class="lede" lang="es">{c['lede_es']}</p><p class="lede" lang="en">{c['lede_en']}</p>
     <div class="cs-tags">{tags}</div>
@@ -469,7 +479,7 @@ CASH = dict(
 
 # ---------------------------------------------------------------- SearchedBy, formerly GEO Scan (own product, not synthetic)
 # Renamed on 1-nov-2026 (D146/D148 4a); the slug geo-scan stays (it is linked from LinkedIn, Upwork and the sitemap).
-# Tests: 7,700+ since 18-nov-2026 (7,780 = web app 2,961 + pipeline 4,819 in release v10c). Before: 5,000+ (5,873 on 9-nov-2026).
+# Tests: 8,000+ since 24-nov-2026 (8,336 on 26-nov-2026 = pipeline 5,132 + web app 3,204). Before: 7,700+ (18-nov) and 5,000+ (9-nov).
 # Languages: the public home of searchedby.com says "5 markets, 2 languages" (19-nov-2026); four AI assistants are asked.
 # Numbers: GEO/Producto_v1 (README, checks.yaml, sampler.py), test suites of 30-oct-2026 (1,919 + 693),
 # and the facts shown on scan.pablodpavon.com (21 checks in the free scan, 8 real sites on 24 Oct).
@@ -479,11 +489,11 @@ GEO = dict(
     repo_label=("Leer el caso en GitHub", "Read the case on GitHub"),
     foot=bi("Lo diseñé y lo desarrollé; hoy se vende junto con NexYn, el otro producto que desarrollé. Sin datos de clientes; el ejemplo usa un negocio ficticio.",
             "I designed and developed it; today it is sold together with NexYn, the other product I developed. No client data; the example uses a fictional business."),
-    updated="2026-11-19",
+    updated="2026-12-02",
     genre="Product case study",
     title_es="SearchedBy: producto con IA", title_en="SearchedBy: an AI product",
-    desc="SearchedBy (formerly GEO Scan), an AI product I designed and developed: it shows how visible a business is in AI search. Built with Claude Code, checked by 7,700+ tests.",
-    desc_es="SearchedBy (antes GEO Scan), producto con IA que diseñé y desarrollé: muestra cuán visible es un negocio en las búsquedas con IA. Hecho con Claude Code y controlado con 7.700+ tests.",
+    desc="SearchedBy (formerly GEO Scan), an AI product I designed and developed: it shows how visible a business is in AI search. Built with Claude Code, checked by 8,000+ tests.",
+    desc_es="SearchedBy (antes GEO Scan), producto con IA que diseñé y desarrollé: muestra cuán visible es un negocio en las búsquedas con IA. Hecho con Claude Code y controlado con 8.000+ tests.",
     alt="Resultado de ejemplo de SearchedBy (antes GEO Scan) para un negocio ficticio: preparación técnica y quién nombran los asistentes de IA",
     alt_en="SearchedBy (formerly GEO Scan) example result for a fictional business: technical readiness and who AI assistants name",
     published="2026-10-31",
@@ -499,7 +509,7 @@ GEO = dict(
     facts=[("Tipo", "Type", "Producto que desarrollé", "Product I developed"),
            ("Mi rol", "My role", "Producto, reglas y QA", "Product, rules and QA"),
            ("Idiomas", "Languages", "inglés y español, en público", "English and Spanish, public"),
-           ("Validación", "Validation", "7.700+ tests por deploy", "7,700+ tests per deploy")],
+           ("Validación", "Validation", "8.000+ tests por deploy", "8,000+ tests per deploy")],
     next=("reporte-con-ia.html", "Reporte de KPIs con IA verificado", "AI KPI report, verified"),
     sections=[
         ("contexto", "Contexto", "Context",
@@ -526,16 +536,16 @@ GEO = dict(
          + '<div class="callout">' + bi("Con la IA, el cuello de botella deja de ser escribir código y pasa a ser definir qué es correcto. Ese es trabajo de analista.",
                                          "With AI, the bottleneck moves from writing code to defining what is correct. That is analyst work.") + "</div>"),
         ("validacion", "Cómo sé que está bien", "How I know it is right",
-         checks([("Unos 5.900 tests automáticos (3.919 del pipeline y 1.954 de la web, al 9-nov) en dos versiones de Python antes de cada deploy", "About 5,900 automated tests (3,919 pipeline, 1,954 web app, as of 9 Nov) on two Python versions before every deploy"),
+         checks([("Unos 8.300 tests automáticos (5.132 del pipeline y 3.204 de la web, al 26-nov) en dos versiones de Python antes de cada deploy", "About 8,300 automated tests (5,132 pipeline, 3,204 web app, as of 26 Nov) on two Python versions before every deploy"),
                  ("Backup antes de cada deploy y comparación archivo por archivo entre la Mac y el servidor", "Backup before every deploy and a file-by-file comparison between my machine and the server"),
                  ("Ningún idioma se publica sin revisión nativa: el hebreo estuvo oculto hasta que lo revisó un hablante nativo", "No language ships without native review: Hebrew stayed hidden until a native speaker checked it"),
-                 ("Cada resultado de la beta lo reviso yo antes de que cuente", "I review every beta result before it counts")])),
+                 ("Cada resultado gratis lo revisa después una tarea automática, cada seis horas; el informe pago lo revisa una persona antes de mandarlo", "Every free result is reviewed afterwards by an automatic check every six hours; the paid report is reviewed by a person before it is sent")])),
         ("resultado", "Estado", "Status",
          metrics([("good", "4", "4", "asistentes de IA consultados", "AI assistants asked", "ChatGPT, Perplexity, Claude y Google", "ChatGPT, Perplexity, Claude and Google"),
                   ("", "8", "8", "sitios reales probados el 24-oct", "real sites tested on 24 Oct", "antes de abrir la beta", "before opening the beta"),
                   ("", "5", "5", "motores de IA soportados", "AI engines supported", "configurables por mercado", "configurable per market")])
-         + p("Beta abierta desde octubre de 2026 en <a href=\"https://searchedby.com/\">searchedby.com</a> (antes se llamaba GEO Scan). El código es privado; el caso completo está en GitHub.",
-             "Open beta since October 2026 at <a href=\"https://searchedby.com/\">searchedby.com</a> (it was called GEO Scan). The code is private; the full case is on GitHub.")),
+         + p("Lanzado en octubre de 2026 y en línea en <a href=\"https://searchedby.com/\">searchedby.com</a> (antes se llamaba GEO Scan). El código es privado; el caso completo está en GitHub.",
+             "Launched in October 2026 and live at <a href=\"https://searchedby.com/\">searchedby.com</a> (it was called GEO Scan). The code is private; the full case is on GitHub.")),
     ],
 )
 
@@ -683,7 +693,7 @@ OPS = dict(
     extra_action=f'<a class="btn" href="geo-scan.html">{ICON_NEXT}{bi("Ver el caso del producto", "Read the product case")}</a>',
     foot=bi("SearchedBy lo diseñé y lo desarrollé; hoy se vende junto con NexYn. Sin datos ni nombres de clientes; los ejemplos están recortados de los registros del proyecto.",
             "I designed and developed SearchedBy; today it is sold together with NexYn. No client data or names; the examples are trimmed from the project records."),
-    updated="2026-11-01",
+    updated="2026-12-02",
     genre="Engineering case study",
     title_es="Cómo llevo sistemas con IA a producción", title_en="How I ship AI systems",
     desc="How I build and run SearchedBy with Claude Code: numbered decisions, tests first, md5-verified deploys, blind evaluation sets and native language review.",
@@ -766,10 +776,10 @@ OPS = dict(
                                          "What I own: the rules, the evidence I accept and the decision to ship. The rest is delegated, and written down.") + "</div>"),
         ("resultado", "Estado", "Status",
          metrics([("", "155", "155", "decisiones numeradas", "numbered decisions", "en el log, al 1-nov-2026", "in the log, as of 1 Nov 2026"),
-                  ("good", "5.000+", "5,000+", "tests en dos versiones de Python", "tests on two Python versions", "3.919 del pipeline + 1.954 de la web", "3,919 pipeline + 1,954 web app"),
+                  ("good", "8.000+", "8,000+", "tests en dos versiones de Python", "tests on two Python versions", "5.132 del pipeline + 3.204 de la web, 26-nov-2026", "5,132 pipeline + 3,204 web app, 26 Nov 2026"),
                   ("good", "197/197", "197/197", "archivos idénticos, servidor = Mac", "files identical, server = Mac", "30-oct-2026", "30 Oct 2026")])
-         + p("Lo que cuesta: cada respuesta del agente tarda uno o dos minutos más porque documenta mientras trabaja, y algunos cambios esperan días a un revisor nativo. Acepto las dos cosas. Es el proceso de una persona para un producto en beta abierta; todavía no lo probé con un equipo.",
-             "What it costs: every answer from the agent takes a minute or two longer because it documents as it works, and some changes wait days for a native reviewer. I accept both. This is one person's process for one product in an open beta; I have not run it with a team yet.")
+         + p("Lo que cuesta: cada respuesta del agente tarda uno o dos minutos más porque documenta mientras trabaja, y algunos cambios esperan días a un revisor nativo. Acepto las dos cosas. Es el proceso de una persona para un producto en línea; todavía no lo probé con un equipo.",
+             "What it costs: every answer from the agent takes a minute or two longer because it documents as it works, and some changes wait days for a native reviewer. I accept both. This is one person's process for one live product; I have not run it with a team yet.")
          + p('Las herramientas genéricas (verificación md5 entre dos copias, lista de deploy contra producción, ediciones ancladas) y ocho registros de decisión de ejemplo están en <a href="https://github.com/pablodpavon/searchedby-engineering">GitHub</a>.',
              'The generic tools (md5 parity between two copies, deploy list against production, anchored edits) and eight sample decision records are on <a href="https://github.com/pablodpavon/searchedby-engineering">GitHub</a>.')),
     ],

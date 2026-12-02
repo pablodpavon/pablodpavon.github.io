@@ -45,7 +45,7 @@ SITE = "https://pablodpavon.com"
 LANGS = ("en", "es")
 DEFAULT = "en"                     # served at the root and used as x-default
 UPDATED = "2026-10-21"             # base dateModified / lastmod: the last change that touched every page
-HOME_UPDATED = "2026-11-24"        # the home: band with the link to /notes/ (24-nov-2026); bump with each home change
+HOME_UPDATED = "2026-12-02"        # the home: test count and German level (2-dec-2026); bump with each home change
 
 
 def modified(published: str, updated: str = UPDATED) -> str:
@@ -624,7 +624,7 @@ def write_llms_txt():
 
 > {PERSON_DESCRIPTION['en']}
 
-Facts: based in Berlin, Germany (CET); from Argentina; languages: Spanish (native), English (C1), German (B2);
+Facts: based in Berlin, Germany (CET); from Argentina; languages: Spanish (native), English (C1), German (B1–B2);
 fully remote; engagement models: process review, setup at a fixed price, monthly follow-up; replies within 1–2 business days.
 The case studies on the site use synthetic data from fictional companies, and the code is public on GitHub. The exceptions are SearchedBy (formerly GEO Scan), an AI product Pablo designed and developed, sold together with NexYn, live at https://searchedby.com/ (private code, public case study), and the pilot case on the AI process review page, a real engagement described without the client's name.
 Site last updated: {max([HOME_UPDATED, UPDATED] + [modified(c["published"], c.get("updated", UPDATED)) for c in build_cases.CASES] + [n["date"] for n in notes])}.
