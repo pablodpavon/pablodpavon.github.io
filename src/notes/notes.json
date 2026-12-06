@@ -86,5 +86,67 @@
       "lead": "NexYn",
       "url": "https://nexyn-ai.com/"
     }
+  },
+  {
+    "slug": "a-score-that-predicted-nothing",
+    "title": "A score that predicted nothing",
+    "description": "SearchedBy showed every business a technical score out of 100. Tested against how often each business was actually mentioned, it showed no relationship.",
+    "date": "2026-11-25",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "My tool showed every business a score out of 100.",
+      "When I checked it against what it was supposed to predict, there was nothing there.",
+      "SearchedBy checks whether AI assistants like ChatGPT mention a small business. Part of the result was a technical score: can the AI reach your site and read it.",
+      "It's easy to read a number like that as \"higher means AI recommends me more\". So I tested it on the scans I had stored.",
+      "Across 37 scans, the correlation between the technical score and how often the business was actually mentioned was -0.02. With one scan per site, 18 left, it was -0.34, and the interval still included zero.",
+      "A small sample. It doesn't prove the score is useless, but it wasn't earning its place as the headline.",
+      "So visitors don't see it anymore. It's still calculated, but the result now opens with what each engine said, and the technical side is three plain answers: yes, partly or no.",
+      "Same idea as any KPI on a dashboard. Before a number goes at the top, check that it moves with the thing people think it measures.",
+      "Has a metric you trusted ever failed that test?"
+    ],
+    "link": {
+      "lead": "SearchedBy",
+      "url": "https://searchedby.com/"
+    }
+  },
+  {
+    "slug": "the-slow-part-was-my-server",
+    "title": "The slow part was my own server",
+    "description": "A QA pass caught a scan that told a business owner their website was slow. The delay was on my own server. How it was found, fixed and corrected.",
+    "date": "2026-11-27",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "A scan told a business owner their website was slow. The slow part was my own server.",
+      "SearchedBy reads a small business's website and asks AI assistants whether they name it. Every six hours a separate QA pass checks the newest results against the live site.",
+      "On 17 November it flagged two scans of the same site as seriously wrong. The scan said each page took about 16 seconds. From my own computer the site loaded in about 2.",
+      "The delay was on my side. My server took about 15 seconds just to look up the site's address. By then the email with the result had already gone out, asking the owner to check with their provider.",
+      "I fixed the server the same day. Two days later a re-scan of that site had no serious errors, and I sent the owner a correction.",
+      "Before you tell someone their system is the problem, how do you rule out your own?"
+    ],
+    "link": {
+      "lead": "SearchedBy",
+      "url": "https://searchedby.com/"
+    }
+  },
+  {
+    "slug": "a-cafe-named-more-often-in-english",
+    "title": "A café AI named more often in English",
+    "description": "Asked about cafés in Berlin, AI assistants named one café in 74% of English answers and 52% of German ones. A study of 8 businesses in 3 countries.",
+    "date": "2026-12-04",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "Ask AI assistants for café recommendations in Berlin, first in English and then in German. One café showed up a lot more often in English.",
+      "I measured this in November with SearchedBy, the AI visibility product I built and run. 8 real businesses in 3 countries, the same customer questions in English and in the local language, about 1,800 answers in total.",
+      "The Berlin café came up in 74% of the English answers and 52% of the German ones, a gap that held up in a formal test with all four assistants counted together. A café in Buenos Aires leaned the same way, 59% against 49%, but with 10 questions that isn't enough to call. One business in Israel leaned the other way, also unproven.",
+      "Before publishing, a second check re-ran the statistics.",
+      "If you run a business, your visibility in AI can change with the language your customers ask in. If tourists, expats or international buyers look for you in English, checking only your local language misses part of the picture."
+    ],
+    "link": {
+      "lead": "SearchedBy",
+      "url": "https://searchedby.com/"
+    }
   }
 ]

@@ -5,7 +5,7 @@
 Facts: based in Berlin, Germany (CET); from Argentina; languages: Spanish (native), English (C1), German (B1–B2);
 fully remote; engagement models: process review, setup at a fixed price, monthly follow-up; replies within 1–2 business days.
 The case studies on the site use synthetic data from fictional companies, and the code is public on GitHub. The exceptions are SearchedBy (formerly GEO Scan), an AI product Pablo designed and developed, sold together with NexYn, live at https://searchedby.com/ (private code, public case study), and the pilot case on the AI process review page, a real engagement described without the client's name.
-Site last updated: 2026-12-02.
+Site last updated: 2026-12-04.
 
 ## Site
 - [Home, English](https://pablodpavon.com/): services, case studies, how I work, three ways to start, experience, FAQ, contact
@@ -48,8 +48,11 @@ Site last updated: 2026-12-02.
 - [Reporte de KPIs con IA verificado](https://pablodpavon.com/es/proyectos/reporte-con-ia.html): un modelo de lenguaje redacta el comentario mensual de KPIs y un control verifica cada número antes de publicarlo.
 
 ## Notes (English, first posted on LinkedIn)
+- [A café AI named more often in English](https://pablodpavon.com/notes/a-cafe-named-more-often-in-english.html) (2026-12-04): Asked about cafés in Berlin, AI assistants named one café in 74% of English answers and 52% of German ones. A study of 8 businesses in 3 countries.
 - [An AI assistant faked the last day of my data](https://pablodpavon.com/notes/an-ai-assistant-faked-my-data.html) (2026-12-02): Building a synthetic retail case, an AI coding assistant invented a restock to make stock alerts look believable. How it was caught and what checks the page now.
 - [A report that lost its formatting](https://pablodpavon.com/notes/a-report-that-lost-its-formatting.html) (2026-11-30): An email connector stripped the styling from a report and nothing flagged an error. The check that now runs before every send, and why it can't be skipped.
+- [The slow part was my own server](https://pablodpavon.com/notes/the-slow-part-was-my-server.html) (2026-11-27): A QA pass caught a scan that told a business owner their website was slow. The delay was on my own server. How it was found, fixed and corrected.
+- [A score that predicted nothing](https://pablodpavon.com/notes/a-score-that-predicted-nothing.html) (2026-11-25): SearchedBy showed every business a technical score out of 100. Tested against how often each business was actually mentioned, it showed no relationship.
 - [A new request hidden in a closing comment](https://pablodpavon.com/notes/a-request-in-a-closing-comment.html) (2026-11-23): An AI assistant closed a ticket and tucked a new request into the closing comment. The rule I added to the board's instructions so the next one becomes a ticket.
 - [How I'd read a SearchedBy result](https://pablodpavon.com/notes/reading-a-searchedby-result.html) (2026-11-10): How to read a SearchedBy scan: how many AI answers named you, the technical foundation, who gets named instead, and why each scan is a sample.
 
