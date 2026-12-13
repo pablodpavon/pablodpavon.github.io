@@ -5,7 +5,7 @@
 Facts: based in Berlin, Germany (CET); from Argentina; languages: Spanish (native), English (C1), German (B1–B2);
 fully remote; engagement models: process review, setup at a fixed price, monthly follow-up; replies within 1–2 business days.
 The case studies on the site use synthetic data from fictional companies, and the code is public on GitHub. The exceptions are SearchedBy (formerly GEO Scan), an AI product Pablo designed and developed, sold together with NexYn, live at https://searchedby.com/ (private code, public case study), and the pilot case on the AI process review page, a real engagement described without the client's name.
-Site last updated: 2026-12-04.
+Site last updated: 2026-12-11.
 
 ## Site
 - [Home, English](https://pablodpavon.com/): services, case studies, how I work, three ways to start, experience, FAQ, contact
@@ -48,6 +48,9 @@ Site last updated: 2026-12-04.
 - [Reporte de KPIs con IA verificado](https://pablodpavon.com/es/proyectos/reporte-con-ia.html): un modelo de lenguaje redacta el comentario mensual de KPIs y un control verifica cada número antes de publicarlo.
 
 ## Notes (English, first posted on LinkedIn)
+- [An agent that keeps my website current](https://pablodpavon.com/notes/an-agent-that-keeps-my-website-current.html) (2026-12-11): An agent compares pablodpavon.com with what I actually did, twice a week, and prepares the fixes in a copy of the site. A second AI reviewer checks them first.
+- [SearchedBy in Hebrew, checked by a native speaker](https://pablodpavon.com/notes/searchedby-in-hebrew.html) (2026-12-09): SearchedBy now works in Hebrew, right to left. A native speaker reviewed the results page and a separate AI pass checked all 574 Hebrew lines before launch.
+- [A free job-search coach, built with Claude Code](https://pablodpavon.com/notes/a-free-job-search-coach.html) (2026-12-07): Jobilates walks you through a job search in 11 steps with the AI you already use, and a separate check catches what the AI made up. Free, CC BY 4.0.
 - [A café AI named more often in English](https://pablodpavon.com/notes/a-cafe-named-more-often-in-english.html) (2026-12-04): Asked about cafés in Berlin, AI assistants named one café in 74% of English answers and 52% of German ones. A study of 8 businesses in 3 countries.
 - [An AI assistant faked the last day of my data](https://pablodpavon.com/notes/an-ai-assistant-faked-my-data.html) (2026-12-02): Building a synthetic retail case, an AI coding assistant invented a restock to make stock alerts look believable. How it was caught and what checks the page now.
 - [A report that lost its formatting](https://pablodpavon.com/notes/a-report-that-lost-its-formatting.html) (2026-11-30): An email connector stripped the styling from a report and nothing flagged an error. The check that now runs before every send, and why it can't be skipped.

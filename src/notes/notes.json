@@ -148,5 +148,65 @@
       "lead": "SearchedBy",
       "url": "https://searchedby.com/"
     }
+  },
+  {
+    "slug": "a-free-job-search-coach",
+    "title": "A free job-search coach, built with Claude Code",
+    "description": "Jobilates walks you through a job search in 11 steps with the AI you already use, and a separate check catches what the AI made up. Free, CC BY 4.0.",
+    "date": "2026-12-07",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "I designed a free job-search coach and built it with Claude Code. It's called Jobilates, and it's made for the AI you already use: Claude, Gemini or ChatGPT.",
+      "It walks you through 11 steps. It interviews you one question at a time, builds a master profile, suggests roles you hadn't named, turns every job ad into a scored card, writes the CV and cover letter in the ad's language, preps you for each interview and sets up a tracker for every application.",
+      "Every line has to come from something you said. A separate check, pasted into a new chat, is there to catch what the AI made up. In one test it found 10 real problems in a cover letter its own AI had called clean.",
+      "Your salary floor never goes in the letter. In a small-model test, a plain AI wrote the salary into the cover letter 3 times out of 3. With Jobilates, 0 out of 3.",
+      "It never applies, sends an email or creates an account for you. You decide what goes out.",
+      "I tested it like a product, through the API: 5 dry runs with made-up people, 2 head-to-head comparisons against a plain AI, and a public test log with the failures. Free, CC BY 4.0, no email, no sign-up. The GitHub page has the install steps for each AI.",
+      "Know someone looking for a job? Send this their way."
+    ],
+    "link": {
+      "lead": "Jobilates on GitHub",
+      "url": "https://github.com/nexyn-ai/jobilates"
+    }
+  },
+  {
+    "slug": "searchedby-in-hebrew",
+    "title": "SearchedBy in Hebrew, checked by a native speaker",
+    "description": "SearchedBy now works in Hebrew, right to left. A native speaker reviewed the results page and a separate AI pass checked all 574 Hebrew lines before launch.",
+    "date": "2026-12-09",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "When a customer asks ChatGPT who to buy from, it answers with names. If yours isn't one of them, you're not in the answer they read.",
+      "In Israel this already matters: in Bezeq's 2026 Internet Report, 68% of Israeli adults who use AI said they had used it for recommendations on online purchases.",
+      "SearchedBy, the product I built, asks ChatGPT and Perplexity the questions your customers would ask and shows whether they name your business or someone else. Since last Friday it works in Hebrew, right to left.",
+      "I don't read Hebrew. Since October I've switched the Hebrew version off twice, the first time because the translation was poor. So this time \"looks fine\" wasn't enough.",
+      "A native speaker reviewed the 144 lines of Hebrew we had marked on the results page and changed 20. Before launch, a separate AI pass compared all 574 Hebrew lines on the review list with those corrections and flagged 54, including one line that promised more than the product does.",
+      "Check what AI answers about your business. It's free and takes about 2 minutes."
+    ],
+    "link": {
+      "lead": "SearchedBy in Israel",
+      "url": "https://searchedby.com/il/"
+    }
+  },
+  {
+    "slug": "an-agent-that-keeps-my-website-current",
+    "title": "An agent that keeps my website current",
+    "description": "An agent compares pablodpavon.com with what I actually did, twice a week, and prepares the fixes in a copy of the site. A second AI reviewer checks them first.",
+    "date": "2026-12-11",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "If your website still shows an old price or a service you stopped offering, customers read it as current, and nobody tells you. Last week an agent went through mine and prepared 18 fixes across 32 files.",
+      "They covered the test count of my product, my German level, which product was live, who reviews what and the dates of my case studies.",
+      "Before the update went out, a second AI reviewer read it and stopped one block. A line about my weekly KPI report didn't match what had really happened, so those three pages stayed as they were.",
+      "Now that check runs on its own every Wednesday and Sunday evening. It reads what I did since the last run, compares it with what pablodpavon.com says, and prepares the changes in a copy of the site. LinkedIn posts that already went out get republished on the site on their own. Anything new about me waits for my yes.",
+      "For a business, I'd set it to compare your site with your current price list and opening hours, so a change there doesn't sit unnoticed on the site. If you want that, let's talk."
+    ],
+    "link": {
+      "lead": "Let's talk",
+      "url": "https://pablodpavon.com/"
+    }
   }
 ]
