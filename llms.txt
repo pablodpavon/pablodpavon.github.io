@@ -5,7 +5,7 @@
 Facts: based in Berlin, Germany (CET); from Argentina; languages: Spanish (native), English (C1), German (B1–B2);
 fully remote; engagement models: process review, setup at a fixed price, monthly follow-up; replies within 1–2 business days.
 The case studies on the site use synthetic data from fictional companies, and the code is public on GitHub. The exceptions are SearchedBy (formerly GEO Scan), an AI product Pablo designed and developed, sold together with NexYn, live at https://searchedby.com/ (private code, public case study), and the pilot case on the AI process review page, a real engagement described without the client's name.
-Site last updated: 2026-12-11.
+Site last updated: 2026-12-18.
 
 ## Site
 - [Home, English](https://pablodpavon.com/): services, case studies, how I work, three ways to start, experience, FAQ, contact
@@ -48,6 +48,9 @@ Site last updated: 2026-12-11.
 - [Reporte de KPIs con IA verificado](https://pablodpavon.com/es/proyectos/reporte-con-ia.html): un modelo de lenguaje redacta el comentario mensual de KPIs y un control verifica cada número antes de publicarlo.
 
 ## Notes (English, first posted on LinkedIn)
+- [36 warnings, 4 real: fixing false alarms](https://pablodpavon.com/notes/36-warnings-4-real.html) (2026-12-18): A SearchedBy check raised false alarms on 26 of 28 sites. After the fix its warnings went from 36 to 4, and six new checks were tested on 8 real sites first.
+- [Checking one language can hide your customers](https://pablodpavon.com/notes/one-language-can-hide-your-customers.html) (2026-12-16): In a test run of the paid SearchedBy report, ChatGPT named a coffee roaster in Israel in 0, 4 or 9 of 25 answers, depending on market and language.
+- [AI recommended someone else in 7 of 8 answers](https://pablodpavon.com/notes/ai-recommended-someone-else.html) (2026-12-14): SearchedBy's free result now opens with how often AI recommends someone else. On my own website it was 7 of 8 answers, with 7 very important problems.
 - [An agent that keeps my website current](https://pablodpavon.com/notes/an-agent-that-keeps-my-website-current.html) (2026-12-11): An agent compares pablodpavon.com with what I actually did, twice a week, and prepares the fixes in a copy of the site. A second AI reviewer checks them first.
 - [SearchedBy in Hebrew, checked by a native speaker](https://pablodpavon.com/notes/searchedby-in-hebrew.html) (2026-12-09): SearchedBy now works in Hebrew, right to left. A native speaker reviewed the results page and a separate AI pass checked all 574 Hebrew lines before launch.
 - [A free job-search coach, built with Claude Code](https://pablodpavon.com/notes/a-free-job-search-coach.html) (2026-12-07): Jobilates walks you through a job search in 11 steps with the AI you already use, and a separate check catches what the AI made up. Free, CC BY 4.0.

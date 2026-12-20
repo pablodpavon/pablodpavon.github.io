@@ -208,5 +208,63 @@
       "lead": "Let's talk",
       "url": "https://pablodpavon.com/"
     }
+  },
+  {
+    "slug": "ai-recommended-someone-else",
+    "title": "AI recommended someone else in 7 of 8 answers",
+    "description": "SearchedBy's free result now opens with how often AI recommends someone else. On my own website it was 7 of 8 answers, with 7 very important problems.",
+    "date": "2026-12-14",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "In 7 of 8 answers, AI recommended someone else instead of me. It's the first line SearchedBy now shows for my own website.",
+      "SearchedBy asks ChatGPT and Perplexity the questions your customers would ask, based on what you sell and where, and shows who they name. Since 2 December the free result opens with that count. Then it shows each question and which businesses the AI named instead.",
+      "Further down, it counts the very important problems it found on your site. Mine had 7.",
+      "One rule I set for that number: a problem is one check that fails, for one assistant, on one page. The free page and the paid report count the same way, so a problem on the free page means the same thing in the paid report.",
+      "More than 8,000 automated tests run before every release.",
+      "Run it on your own website and see in how many answers AI recommends someone else instead of you. It's free and takes about 2 minutes. If you only want to see a demo first, type example.com and it won't ask for your email."
+    ],
+    "link": {
+      "lead": "SearchedBy",
+      "url": "https://searchedby.com/"
+    }
+  },
+  {
+    "slug": "one-language-can-hide-your-customers",
+    "title": "Checking one language can hide your customers",
+    "description": "In a test run of the paid SearchedBy report, ChatGPT named a coffee roaster in Israel in 0, 4 or 9 of 25 answers, depending on market and language.",
+    "date": "2026-12-16",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "In English, ChatGPT named a small coffee roaster in Israel in 4 of 25 answers. In Hebrew, in 9 of 25. In a worldwide run in English, 0. If you only check one language, you may be looking at the wrong customers.",
+      "Before selling the paid SearchedBy report in Israel, I ran the whole report on that roaster, without charging anyone. The Israel runs asked the same 25 customer questions from Israel, once in English and once in Hebrew. The worldwide run asked them without naming Israel.",
+      "Perplexity and Google's AI also named it a bit more often in Hebrew. It's one run on one business, so I read it as a sign, nothing more.",
+      "SearchedBy's paid report asks 25 questions in each market and each language, so a gap like this shows up. The same run also tested my checks. The reviews caught 7 serious errors in the draft report, and all 7 were fixed before delivery.",
+      "You can start with the free check on your own website. It takes about 2 minutes."
+    ],
+    "link": {
+      "lead": "SearchedBy",
+      "url": "https://searchedby.com/"
+    }
+  },
+  {
+    "slug": "36-warnings-4-real",
+    "title": "36 warnings, 4 real: fixing false alarms",
+    "description": "A SearchedBy check raised false alarms on 26 of 28 sites. After the fix its warnings went from 36 to 4, and six new checks were tested on 8 real sites first.",
+    "date": "2026-12-18",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "If a tool flags 36 problems on your website and only 4 are real, you spend days fixing things that were never broken, and the 4 real ones get lost in the noise.",
+      "That was one check in my own product last week. A SearchedBy check about prices was raising false alarms on 26 of the 28 public sites where it fired. In the test of the fix, across 357 real pages, its warnings went from 36 to 4, and all 4 were true.",
+      "So last Sunday, before switching on six new checks, I ran them on 8 real websites first. 6 of the sites could be read. I took 23 of the findings and compared each one with the live page, and 23 of 23 were true. Only one of the six checks flagged anything there. Four found nothing and one couldn't be measured, so I don't know yet how often they'll catch something real.",
+      "Since last Saturday, SearchedBy also reads up to 150 pages of a site. On my own website it read all 35.",
+      "Run the free check on your site. It takes about 2 minutes."
+    ],
+    "link": {
+      "lead": "SearchedBy",
+      "url": "https://searchedby.com/"
+    }
   }
 ]
