@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_utc": "2026-12-20T08:30:06Z",
+ "generated_utc": "2026-12-21T08:30:05Z",
  "systems": [
   {
    "system": "scoring-pipeline",
@@ -28,11 +28,11 @@
    "title_es": "SearchedBy · aplicación web pública",
    "kind_en": "Live product",
    "kind_es": "Producto en producción",
-   "last_run_utc": "2026-12-20T08:30:06Z",
+   "last_run_utc": "2026-12-21T08:30:05Z",
    "ok": true,
    "items": null,
    "cost_usd": null,
-   "latency_ms": 220,
+   "latency_ms": 250,
    "schedule_en": "Health checked once a day",
    "schedule_es": "Salud revisada una vez por día",
    "link": "https://searchedby.com/",
@@ -64,7 +64,7 @@
    "items": null,
    "cost_usd": null,
    "link": "https://github.com/pablodpavon/pablodpavon.github.io",
-   "last_run_utc": "2026-12-13T20:09:38Z",
+   "last_run_utc": "2026-12-20T20:08:40Z",
    "ok": true,
    "note": "",
    "note_es": ""
