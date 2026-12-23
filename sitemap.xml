@@ -184,9 +184,21 @@
   </url>
   <url>
     <loc>https://pablodpavon.com/notes/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://pablodpavon.com/notes/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pablodpavon.com/notes/"/>
+  </url>
+  <url>
+    <loc>https://pablodpavon.com/notes/a-second-ai-to-break-the-first-ones-code.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pablodpavon.com/notes/a-second-ai-to-break-the-first-ones-code.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pablodpavon.com/notes/a-second-ai-to-break-the-first-ones-code.html"/>
+  </url>
+  <url>
+    <loc>https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html"/>
   </url>
   <url>
     <loc>https://pablodpavon.com/notes/36-warnings-4-real.html</loc>

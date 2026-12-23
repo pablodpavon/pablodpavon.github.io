@@ -266,5 +266,42 @@
       "lead": "SearchedBy",
       "url": "https://searchedby.com/"
     }
+  },
+  {
+    "slug": "releases-that-stop-at-the-first-failure",
+    "title": "19 releases in 7 days, each behind a script that stops",
+    "description": "In 7 days SearchedBy went to production 19 times with code changes. Each release ran through a script that stops at the first step that fails.",
+    "date": "2026-12-21",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "If the page where a customer pays breaks after an update, you lose that sale.",
+      "Several of last week's SearchedBy releases touched the payment pages. In 7 days the product went to production 19 times with code changes, plus one change of an API key. Each release ran through a script that stops at the first step that fails.",
+      "The test suites behind those releases had grown to more than 12,000 automated tests by Sunday. After each upload the script checked that the live pages still answered. The bigger releases also compared every uploaded file with the version I approved and kept a one-line command ready to put the previous version back.",
+      "AI writes most of the code. The checks are the same whoever wrote it, and nothing goes up without my yes.",
+      "A business can use the same idea for its website, its price list or its monthly reports: every change goes out through checks that stop on the first problem. If you want that for your team, let's talk."
+    ],
+    "link": {
+      "lead": "Let's talk",
+      "url": "https://pablodpavon.com/"
+    }
+  },
+  {
+    "slug": "a-second-ai-to-break-the-first-ones-code",
+    "title": "A second AI to break the first one's code",
+    "description": "I build SearchedBy with Claude Code. Before a release I had Codex, a model from another company, look for what was wrong, and it found 7 serious bugs.",
+    "date": "2026-12-23",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "If an AI writes the code your business runs on, have a second one try to break it. On my last release, that second model found 7 serious bugs in it.",
+      "I build SearchedBy with Claude Code. For this release I handed the finished change to Codex, a model from another company, with one job: find what's wrong. Among the 7 was a new text check that would have run on every scan and could stall on a broken page, and a cancellation notice that looked at the wrong order.",
+      "I held the release back. The rewritten check went from 2.9 seconds to 0.007 seconds on a 240 KB page, with the same output on 30,000 random pages. Then Codex checked the fixes two more times. The first of those passes still found 10 new issues, 2 of them serious.",
+      "If your team ships code an AI wrote, someone has to read it assuming it's wrong. In my case that reader is a model from another company that didn't write a line of it."
+    ],
+    "link": {
+      "lead": "How I work",
+      "url": "https://pablodpavon.com/"
+    }
   }
 ]

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19 releases in 7 days, each behind a script that stops · Pablo Pavon</title>
+<meta name="description" content="In 7 days SearchedBy went to production 19 times with code changes. Each release ran through a script that stops at the first step that fails.">
+<meta name="author" content="Pablo Pavon">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html">
+<link rel="alternate" hreflang="en" href="https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html">
+<link rel="alternate" hreflang="x-default" href="https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pablo Pavon">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html">
+<meta property="og:title" content="19 releases in 7 days, each behind a script that stops · Pablo Pavon">
+<meta property="og:description" content="In 7 days SearchedBy went to production 19 times with code changes. Each release ran through a script that stops at the first step that fails.">
+<meta property="og:image" content="https://pablodpavon.com/assets/og/home-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pablo Pavon, freelance business analyst in Berlin: AI process automation for small teams">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="19 releases in 7 days, each behind a script that stops · Pablo Pavon">
+<meta name="twitter:description" content="In 7 days SearchedBy went to production 19 times with code changes. Each release ran through a script that stops at the first step that fails.">
+<meta name="twitter:image" content="https://pablodpavon.com/assets/og/home-en.png">
+<meta name="twitter:image:alt" content="Pablo Pavon, freelance business analyst in Berlin: AI process automation for small teams">
+<meta property="article:published_time" content="2026-12-21">
+<meta property="article:modified_time" content="2026-12-21">
+<meta property="article:author" content="https://pablodpavon.com/">
+<meta property="article:section" content="Notes">
+<meta name="msvalidate.01" content="26A77F480A2263EBDD3125FC7D7DB2BD">
+<meta name="theme-color" content="#0e7a58">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/vitrina.css">
+<link rel="stylesheet" href="/assets/css/notes.css">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BlogPosting",
+   "@id": "https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html#post",
+   "headline": "19 releases in 7 days, each behind a script that stops",
+   "description": "In 7 days SearchedBy went to production 19 times with code changes. Each release ran through a script that stops at the first step that fails.",
+   "inLanguage": "en",
+   "url": "https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html",
+   "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html"
+   },
+   "datePublished": "2026-12-21",
+   "dateModified": "2026-12-21",
+   "author": {
+    "@id": "https://pablodpavon.com/#person"
+   },
+   "publisher": {
+    "@id": "https://pablodpavon.com/#person"
+   },
+   "isPartOf": {
+    "@id": "https://pablodpavon.com/notes/#blog"
+   },
+   "image": "https://pablodpavon.com/assets/og/home-en.png",
+   "isAccessibleForFree": true,
+   "articleBody": "If the page where a customer pays breaks after an update, you lose that sale.\n\nSeveral of last week's SearchedBy releases touched the payment pages. In 7 days the product went to production 19 times with code changes, plus one change of an API key. Each release ran through a script that stops at the first step that fails.\n\nThe test suites behind those releases had grown to more than 12,000 automated tests by Sunday. After each upload the script checked that the live pages still answered. The bigger releases also compared every uploaded file with the version I approved and kept a one-line command ready to put the previous version back.\n\nAI writes most of the code. The checks are the same whoever wrote it, and nothing goes up without my yes.\n\nA business can use the same idea for its website, its price list or its monthly reports: every change goes out through checks that stop on the first problem. If you want that for your team, let's talk."
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://pablodpavon.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Notes",
+     "item": "https://pablodpavon.com/notes/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "19 releases in 7 days, each behind a script that stops",
+     "item": "https://pablodpavon.com/notes/releases-that-stop-at-the-first-failure.html"
+    }
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://pablodpavon.com/#person",
+   "name": "Pablo Pavon",
+   "givenName": "Pablo",
+   "familyName": "Pavon",
+   "alternateName": [
+    "Pablo Pavón",
+    "Pablo Damián Pavón",
+    "Pablo D. Pavon"
+   ],
+   "url": "https://pablodpavon.com/",
+   "jobTitle": "Business Analyst",
+   "sameAs": [
+    "https://www.linkedin.com/in/pablo-damian-pavon",
+    "https://github.com/pablodpavon",
+    "https://www.upwork.com/freelancers/pablopavon"
+   ]
+  }
+ ]
+}</script>
+</head>
+<body data-base="/">
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="logo">PP</span>Pablo Pavon</a>
+    <nav class="links" aria-label="Sections">
+      <a href="/ai-process-review.html"><span>Processes</span></a>
+      <a href="/#servicios"><span>Services</span></a>
+      <a href="/portfolio.html">Portfolio</a>
+      <a href="/systems.html"><span>Systems</span></a>
+      <a href="/#experiencia"><span>Experience</span></a>
+      <a href="/#contacto"><span>Contact</span></a>
+    </nav>
+    <div class="nav-tools">
+      
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Theme"></button>
+      <button class="btn btn-primary btn-sm" type="button" data-open-contact><span>Let’s talk</span></button>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="cs-hero v-hero nt-hero nt-hero-post">
+  <div class="mesh" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="container">
+    <a class="cs-back" href="/notes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All notes</a><br>
+    <h1>19 releases in 7 days, each behind a script that stops</h1>
+    <p class="nt-origin">Originally posted on <a href="https://www.linkedin.com/in/pablo-damian-pavon/recent-activity/all/" rel="noopener">LinkedIn</a> on <time datetime="2026-12-21">21 December 2026</time>.</p>
+  </div>
+</section>
+<div class="container nt-wrap">
+<article class="nt-body">
+<p>If the page where a customer pays breaks after an update, you lose that sale.</p>
+<p>Several of last week's SearchedBy releases touched the payment pages. In 7 days the product went to production 19 times with code changes, plus one change of an API key. Each release ran through a script that stops at the first step that fails.</p>
+<p>The test suites behind those releases had grown to more than 12,000 automated tests by Sunday. After each upload the script checked that the live pages still answered. The bigger releases also compared every uploaded file with the version I approved and kept a one-line command ready to put the previous version back.</p>
+<p>AI writes most of the code. The checks are the same whoever wrote it, and nothing goes up without my yes.</p>
+<p>A business can use the same idea for its website, its price list or its monthly reports: every change goes out through checks that stop on the first problem. If you want that for your team, let's talk.</p>
+<p class="nt-link">Let's talk: <a href="https://pablodpavon.com/" rel="noopener">pablodpavon.com<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></p>
+
+</article>
+<section class="nt-more" aria-labelledby="more-notes"><h2 id="more-notes">More notes</h2>
+<ol class="nt-list" reversed>
+  <li class="reveal"><a class="nt-item" href="/notes/a-second-ai-to-break-the-first-ones-code.html">
+    <time datetime="2026-12-23">23 Dec 2026</time>
+    <div class="nt-txt"><h2>A second AI to break the first one's code</h2><span class="nt-first">If an AI writes the code your business runs on, have a second one try to break it. On my last release, that second model found 7 serious bugs in it.</span></div>
+    <span class="nt-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a></li>
+  <li class="reveal"><a class="nt-item" href="/notes/36-warnings-4-real.html">
+    <time datetime="2026-12-18">18 Dec 2026</time>
+    <div class="nt-txt"><h2>36 warnings, 4 real: fixing false alarms</h2><span class="nt-first">If a tool flags 36 problems on your website and only 4 are real, you spend days fixing things that were never broken, and the 4 real ones get lost in the noise.</span></div>
+    <span class="nt-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a></li>
+  <li class="reveal"><a class="nt-item" href="/notes/one-language-can-hide-your-customers.html">
+    <time datetime="2026-12-16">16 Dec 2026</time>
+    <div class="nt-txt"><h2>Checking one language can hide your customers</h2><span class="nt-first">In English, ChatGPT named a small coffee roaster in Israel in 4 of 25 answers. In Hebrew, in 9 of 25. In a worldwide run in English, 0. If you only check one language, you may be looking at the wrong customers.</span></div>
+    <span class="nt-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+  </a></li>
+</ol>
+</section>
+<div class="sys-band nt-band reveal">
+  <div>
+    <h3>What I build</h3>
+    <p>Products, automations that run on their own and demos, with what each one does and how it is checked.</p>
+  </div>
+  <div class="row">
+    <a class="btn btn-brand" href="/portfolio.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>See the portfolio</a>
+  </div>
+</div>
+</div>
+</main>
+
+<footer class="site" style="margin-top:0;padding-top:0"><div class="container"><div class="f-bot" style="margin-top:0">
+  <span>© <span data-year>2026</span> Pablo Pavon</span>
+  
+  <span class="f-legal"><a href="/impressum.html">Impressum</a> · <a href="/privacy.html"><span>Privacy</span></a></span>
+</div></div></footer>
+<script src="/assets/js/shell.js"></script>
+<script src="/assets/js/contact.js"></script>
+</body>
+</html>
