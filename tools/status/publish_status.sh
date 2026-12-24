@@ -1,5 +1,6 @@
 #!/bin/zsh
-# Regenerate assets/data/status.json and publish it (commit + push of that one file only).
+# Regenerate assets/data/status.json and the cards inside status.html and es/status.html, and publish them
+# (commit + push of those three files only).
 # Runs on a Mac from launchd (daily 09:30 Berlin): com.pablodpavon.site-status.plist.
 # The repo path comes from the script location, so the clone can live anywhere.
 set -euo pipefail
@@ -13,12 +14,22 @@ if [[ "$BRANCH" != "main" ]]; then echo "not on main ($BRANCH): nothing publishe
 if ! git diff --cached --quiet; then echo "staged changes present: nothing published"; exit 0; fi
 git pull --ff-only --quiet origin main
 
-/usr/bin/env python3 tools/status/build_status.py
-
-if git diff --quiet -- assets/data/status.json && git ls-files --error-unmatch assets/data/status.json >/dev/null 2>&1; then
-  echo "status.json unchanged"; exit 0
+# The pages also hold hand-made content. If either one differs from the last commit (somebody is working on it),
+# publish the data only: this script goes out every day with no review and must never carry a half-made page.
+FILES=(assets/data/status.json)
+PAGES=(status.html es/status.html)
+if git diff --quiet HEAD -- "${PAGES[@]}"; then
+  /usr/bin/env python3 tools/status/build_status.py --pages
+  FILES+=("${PAGES[@]}")
+else
+  echo "local edits in the status pages: publishing the data only"
+  /usr/bin/env python3 tools/status/build_status.py
 fi
-git add -- assets/data/status.json
-git commit --quiet -m "Status: $(date -u '+%Y-%m-%d %H:%M') UTC" -- assets/data/status.json
+
+if git diff --quiet -- "${FILES[@]}" && git ls-files --error-unmatch -- "${FILES[@]}" >/dev/null 2>&1; then
+  echo "status unchanged"; exit 0
+fi
+git add -- "${FILES[@]}"
+git commit --quiet -m "Status: $(date -u '+%Y-%m-%d %H:%M') UTC" -- "${FILES[@]}"
 git push --quiet origin main
 echo "published"
