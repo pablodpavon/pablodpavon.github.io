@@ -1,5 +1,7 @@
 /* Systems status: renders /assets/data/status.json (written by tools/status/build_status.py) into #st-grid.
-   If the file is missing or broken, the static fallback text in the page stays. Added 1-nov-2026. */
+   The page already carries the same cards as plain HTML, written by that script every day (render_page), so it can be
+   read without JavaScript; if the file is missing or broken, those stay. Same structure and words as card_html() there:
+   change both together. Added 1-nov-2026; static cards since 24-dec-2026. */
 (function () {
   'use strict';
   const grid = document.getElementById('st-grid');
@@ -83,5 +85,5 @@
       const meta = document.getElementById('st-meta');
       if (meta && d.generated_utc) { meta.textContent = `${T.gen}: ${when(d.generated_utc)}`; meta.hidden = false; }
     })
-    .catch(() => { /* keep the static fallback that is already in the page */ });
+    .catch(() => { /* keep the cards that are already in the page */ });
 })();

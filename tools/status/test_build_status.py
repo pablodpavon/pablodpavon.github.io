@@ -4,11 +4,15 @@ Run: python3 -m unittest discover -s tools/status -p "test_*.py"
 """
 import datetime as dt
 import json
+import contextlib
+import io
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -27,8 +31,15 @@ NO_COST = ('2026-11-02: 16 fuentes leídas, 110 avisos vigentes , CAT_A 20, CAT_
            'Script (real, modelo-x): 2 llamada(s), costo FALTA; pendientes 0; duración 2 min 03 s.')
 DRY = ('2026-11-03: 16 fuentes leídas, 99 avisos vigentes , CAT_A 1, CAT_B 98, nuevos 9; fallas: ninguna. '
        'Script (seco, modelo-x): 3 llamada(s), US$ 0,5000, SIMULADO; pendientes 0; duración 1 min 00 s.')
+# The daily agent run: free text, no cost and no duration.
 TASK = ('2026-11-01: 16 fuentes leídas, 32 avisos vigentes  (30 anteriores + 2 nuevos), CAT_A 11, CAT_B 21, '
         'nuevos 2; fallas: Fuente Ejemplo (HTTP 403).')
+AGENT_OK = ('2026-11-02: 17 fuentes leídas, sin fallas; 200 avisos vigentes (190 del 1-nov − 2 salidos [Ejemplo] '
+            '+ 12 nuevos), CAT_A 50, CAT_B 150; 7 descartes; nota interna. Foto en ~/carpeta/foto_2026-11-02/.')
+AGENT_ONE_DOWN = ('2026-11-02: 16 fuentes leídas completas (Fuente Ejemplo, la 17.ª, falla), 90 avisos vigentes '
+                  '(88 anteriores), CAT_A 20; fallas: Fuente Ejemplo (HTTP 403). Otra nota.')
+AGENT_ADDENDUM = ('2026-11-03 (complemento): segunda pasada. Total del día: 17 fuentes leídas, sin fallas; '
+                  'nuevos 3; 203 vigentes.')
 
 
 def no_net():
@@ -50,8 +61,8 @@ def touch(p: Path, when: dt.datetime):
 class ParseLine(unittest.TestCase):
     def test_real_line(self):
         r = bs.parse_radar_line(REAL)
-        self.assertEqual(r, {"date": "2026-11-01", "sources": 16, "items": 120, "cost_usd": 0.21,
-                             "duration_s": 290, "sources_failed": 1})
+        self.assertEqual(r, {"format": "script", "date": "2026-11-01", "sources": 16, "items": 120, "cost_usd": 0.21,
+                             "duration_s": 290, "sources_failed": 1, "some_failed": True})
 
     def test_no_calls_costs_zero(self):
         r = bs.parse_radar_line(NO_CALLS)
@@ -60,23 +71,53 @@ class ParseLine(unittest.TestCase):
     def test_missing_cost_is_none(self):
         self.assertIsNone(bs.parse_radar_line(NO_COST)["cost_usd"])
 
-    def test_dry_run_and_task_lines_are_ignored(self):
-        self.assertIsNone(bs.parse_radar_line(DRY))
-        self.assertIsNone(bs.parse_radar_line(TASK))
-        self.assertIsNone(bs.parse_radar_line("# Log"))
-        self.assertIsNone(bs.parse_radar_line(""))
+    def test_agent_line(self):
+        r = bs.parse_radar_line(AGENT_OK)
+        self.assertEqual(r, {"format": "agent", "date": "2026-11-02", "sources": 17, "items": 200, "cost_usd": None,
+                             "duration_s": None, "sources_failed": 0, "some_failed": False})
+
+    def test_agent_line_with_one_source_down(self):
+        r = bs.parse_radar_line(AGENT_ONE_DOWN)
+        self.assertEqual((r["sources"], r["items"], r["sources_failed"]), (17, 90, 1))
+
+    def test_agent_failures_in_free_text_are_not_counted(self):
+        r = bs.parse_radar_line(TASK)
+        self.assertEqual((r["format"], r["items"], r["sources_failed"], r["some_failed"]), ("agent", 32, None, True))
+
+    def test_agent_line_that_names_a_failure_is_never_clean(self):
+        r = bs.parse_radar_line(TASK + " La otra fuente, sin fallas.")
+        self.assertEqual((r["sources_failed"], r["some_failed"]), (None, True))
+
+    def test_thousands_separator_is_not_cut(self):
+        self.assertEqual(bs.parse_radar_line("2026-11-02: 17 fuentes leídas, 1.234 avisos")["items"], 1234)
+
+    def test_dry_runs_and_other_lines_are_ignored(self):
+        for line in (DRY, AGENT_ADDENDUM, "# Log", ""):
+            self.assertIsNone(bs.parse_radar_line(line))
 
 
 class PickLog(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
 
-    def test_final_log_with_only_task_lines_falls_back_to_shadow(self):
-        final = write(self.tmp, "final/log.md", TASK + "\n")
+    def test_agent_lines_of_the_final_log_count(self):   # until 24-dec-2026 they were skipped and a dead log won
+        final = write(self.tmp, "final/log.md", TASK + "\n" + AGENT_OK + "\n" + AGENT_ADDENDUM + "\n")
         shadow = write(self.tmp, "shadow/log.md", REAL + "\n")
         run, path = bs.last_radar_run([(final, "final"), (shadow, "shadow")])
-        self.assertEqual(path, shadow)
-        self.assertEqual(run["items"], 120)
+        self.assertEqual((path, run["date"], run["items"]), (final, "2026-11-02", 200))
+
+    def test_same_day_the_first_log_wins(self):
+        final = write(self.tmp, "final/log.md", TASK + "\n")
+        shadow = write(self.tmp, "shadow/log.md", REAL + "\n")
+        self.assertEqual(bs.last_radar_run([(final, "final"), (shadow, "shadow")])[1], final)
+
+    def test_a_date_in_the_future_is_a_typo(self):
+        p = write(self.tmp, "log.md", TASK + "\n" + AGENT_OK.replace("2026-11-02", "2027-11-02") + "\n")
+        self.assertEqual(bs.last_radar_run([(p, "x")], "2026-11-01")[0]["date"], "2026-11-01")
+
+    def test_empty_log(self):
+        for text in ("", "# Log\n"):
+            self.assertIsNone(bs.last_radar_run([(write(self.tmp, "log.md", text), "x")]))
 
     def test_newest_date_wins_and_dry_runs_are_skipped(self):
         final = write(self.tmp, "final/log.md", NO_CALLS + "\n")
@@ -107,6 +148,44 @@ class RadarStatus(unittest.TestCase):
                      "modelo-x", "403"):
             self.assertNotIn(word, text)
         self.assertEqual(bs.problems(s), [])
+
+    def test_agent_run_is_ok_without_a_cost(self):
+        p = write(self.tmp, "log.md", AGENT_OK + "\n")
+        touch(p, dt.datetime(2026, 11, 2, 8, 6, 3, tzinfo=dt.timezone.utc))
+        s = bs.radar_status([(p, "final")], dt.datetime(2026, 11, 2, 8, 30, tzinfo=dt.timezone.utc))
+        self.assertTrue(s["ok"])
+        self.assertEqual((s["items"], s["sources_total"], s["sources_failed"]), (200, 17, 0))
+        self.assertEqual((s["cost_usd"], s["duration_s"]), (None, None))      # not logged: never published as 0
+        self.assertEqual(s["last_run_utc"], "2026-11-02T08:06:03Z")
+        self.assertEqual((s["schedule_en"], s["note"], s["note_es"]), ("Daily, 08:52 Berlin", "", ""))
+        text = json.dumps(s, ensure_ascii=False)
+        for word in ("Ejemplo", "CAT_A", "descartes", "nota interna", "carpeta", "avisos", "nuevos"):
+            self.assertNotIn(word, text)
+        self.assertEqual(bs.problems(s), [])
+
+    def test_agent_run_with_uncounted_failures_says_so(self):
+        p = write(self.tmp, "log.md", TASK + "\n")
+        s = bs.radar_status([(p, "final")], NOW)
+        self.assertTrue(s["ok"])
+        self.assertEqual(s["note"], "Some sources did not answer.")
+        self.assertEqual(s["note_es"], "Algunas fuentes no respondieron.")
+
+    def test_agent_run_older_than_48_h_is_not_ok(self):
+        p = write(self.tmp, "log.md", AGENT_OK + "\n")
+        ran = dt.datetime(2026, 11, 2, 8, 6, tzinfo=dt.timezone.utc)
+        touch(p, ran)
+        self.assertTrue(bs.radar_status([(p, "final")], ran + dt.timedelta(hours=47))["ok"])
+        s = bs.radar_status([(p, "final")], ran + dt.timedelta(hours=49))
+        self.assertFalse(s["ok"])
+        self.assertEqual(s["note"], "No run in the last 48 h.")
+
+    def test_a_run_that_read_nothing_is_not_ok(self):
+        p = write(self.tmp, "log.md", "2026-11-01: 0 fuentes leídas, 0 avisos vigentes; fallas: todas.\n")
+        self.assertFalse(bs.radar_status([(p, "final")], NOW)["ok"])
+
+    def test_empty_log_is_no_data(self):
+        s = bs.radar_status([(write(self.tmp, "log.md", ""), "final")], NOW)
+        self.assertEqual((s["ok"], s["last_run_utc"], s["items"]), (False, None, None))
 
     def test_stale_run_is_not_ok(self):
         p = write(self.tmp, "log.md", REAL + "\n")
@@ -207,7 +286,8 @@ class Assemble(unittest.TestCase):
         run("add", ".")
         run("commit", "-qm", "site")
         env2 = {**env, "GIT_AUTHOR_DATE": "2026-11-01T10:00:00+01:00", "GIT_COMMITTER_DATE": "2026-11-01T10:00:00+01:00"}
-        write(self.repo, "assets/data/status.json", "{}")
+        for f in bs.DAILY_FILES:
+            write(self.repo, f, "{}")
         subprocess.run(["git", "-C", str(self.repo), "add", "."], check=True, env=env2)
         subprocess.run(["git", "-C", str(self.repo), "commit", "-qm", "status"], check=True, env=env2, capture_output=True)
 
@@ -237,6 +317,147 @@ class Assemble(unittest.TestCase):
         rc = bs.main(["--out", str(out), "--inputs", str(self.tmp / "none"), "--offline"])
         self.assertEqual(rc, 0)
         self.assertEqual(json.loads(out.read_text())["schema"], 1)
+
+    def test_stdout_writes_nothing(self):
+        out = self.tmp / "status.json"
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            bs.main(["--stdout", "--offline", "--out", str(out), "--inputs", str(self.tmp / "none")])
+        self.assertEqual(json.loads(buf.getvalue())["schema"], 1)
+        self.assertFalse(out.exists())
+
+
+PAGE = """<!doctype html>
+<html><head><title>T</title></head><body><main>
+<p class="st-meta" id="st-meta" hidden></p>
+<div class="container">
+<div class="st-grid" id="st-grid" aria-live="polite">
+  <p class="st-empty"><span>The status data could not be loaded.</span></p>
+</div>
+<p class="st-how">Sources: how it works.</p>
+</div></main><script src="/x.js"></script></body></html>
+"""
+DATA = {"schema": 1, "generated_utc": "2026-12-24T08:30:00Z", "systems": [
+    {"system": "scoring-pipeline", "title_en": "Radar", "title_es": "Radar ES", "kind_en": "Pipeline", "kind_es": "Proceso",
+     "last_run_utc": "2026-12-24T08:06:03Z", "ok": True, "items": 1310, "items_label_en": "items", "items_label_es": "ítems",
+     "cost_usd": 0.21, "duration_s": 125, "schedule_en": "Daily", "schedule_es": "Diario", "note": "", "note_es": ""},
+    {"system": "searchedby", "title_en": "App", "title_es": "App ES", "last_run_utc": "2026-07-01T08:30:00Z", "ok": True,
+     "items": None, "cost_usd": None, "latency_ms": 81, "link": "https://example.com/", "note": ""},
+    {"system": "kpi-report", "title_en": "Report", "title_es": "Reporte", "last_run_utc": "2026-11-30", "ok": False,
+     "cost_usd": 0, "note": "Run failed."},
+    {"system": "website", "title_en": "Site", "title_es": "Sitio", "last_run_utc": None, "ok": False}]}
+
+
+class Text(HTMLParser):
+    """What a reader without JavaScript gets: the visible text, script excluded. Also checks that tags are balanced."""
+
+    def __init__(self, page):
+        super().__init__()
+        self.words, self.open, self.balanced = [], [], True
+        self.feed(page)
+        self.text = " ".join(" ".join(self.words).split())
+        self.balanced = self.balanced and not self.open
+
+    def handle_starttag(self, tag, attrs):
+        self.open.append(tag)
+
+    def handle_endtag(self, tag):
+        if not self.open or self.open.pop() != tag:
+            self.balanced = False
+
+    def handle_data(self, data):
+        if "script" not in self.open:
+            self.words.append(data)
+
+
+class Pages(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+
+    def site(self, en=PAGE, es=PAGE):
+        write(self.tmp, "status.html", en)
+        write(self.tmp, "es/status.html", es)
+
+    def read(self, rel):
+        return (self.tmp / rel).read_text(encoding="utf-8")
+
+    def test_all_cards_are_readable_without_javascript(self):
+        self.site()
+        self.assertEqual(bs.write_pages(DATA, self.tmp), ["status.html", "es/status.html"])
+        en, es = Text(self.read("status.html")), Text(self.read("es/status.html"))
+        self.assertTrue(en.balanced and es.balanced)
+        for part in ("Data generated: 24 Dec 2026, 09:30 CET", "Radar Pipeline Running Last run 24 Dec 2026, 09:06 CET",
+                     "Processed 1,310 items", "Cost US$ 0.2100", "Duration 2 min 05 s", "Schedule Daily",
+                     "App Running Last run 1 Jul 2026, 10:30 CEST", "Response 81 ms", "Open: example.com",
+                     "Report Check Last run 30 Nov 2026 Cost US$ 0", "Run failed.", "Site No data Last run —"):
+            self.assertIn(part, en.text)
+        for part in ("Datos generados: 24 dic 2026, 09:30 CET", "Radar ES Proceso Funcionando Última corrida 24 dic 2026",
+                     "Procesado 1.310 ítems", "Costo US$ 0,2100", "Reporte Revisar", "Sitio Sin datos"):
+            self.assertIn(part, es.text)
+        for t in (en, es):
+            self.assertNotIn("could not be loaded", t.text)
+            self.assertIn("Sources: how it works.", t.text)
+
+    def test_only_the_cards_and_the_date_change(self):
+        out = bs.render_page(PAGE, DATA, "en")
+        self.assertTrue(out.startswith(PAGE.split(' hidden')[0]))
+        self.assertTrue(out.endswith(PAGE[PAGE.index('</div>\n<p class="st-how">'):]))
+
+    def test_writing_twice_gives_the_same_page(self):
+        once = bs.render_page(PAGE, DATA, "en")
+        self.assertEqual(bs.render_page(once, DATA, "en"), once)
+
+    def test_text_from_other_systems_is_escaped(self):
+        s = {"title_en": '<script>x</script>', "last_run_utc": "2026-11-30", "ok": True, "note": '</div><b "q">',
+             "link": 'javascript:alert(1)'}
+        out = bs.render_page(PAGE, {"generated_utc": None, "systems": [s]}, "en")
+        self.assertNotIn("<script>x", out)
+        self.assertNotIn("<b ", out)
+        self.assertNotIn("javascript:", out)
+        self.assertTrue(Text(out).balanced)
+
+    def test_a_page_without_the_grid_is_left_alone(self):
+        self.site(en="<p>other</p>")
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(bs.write_pages(DATA, self.tmp), ["es/status.html"])
+        self.assertEqual(self.read("status.html"), "<p>other</p>")
+        self.assertEqual(sorted(p.name for p in self.tmp.iterdir()), ["es", "status.html"])
+
+    def test_no_systems_keeps_the_page(self):
+        self.site()
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(bs.write_pages({**DATA, "systems": []}, self.tmp), [])
+        self.assertEqual(self.read("status.html"), PAGE)
+
+    def test_private_data_never_reaches_the_pages(self):
+        self.site()
+        for note in ("read from /Users/someone/x", "ask someone@example.com", "a secret-word"):
+            bad = {**DATA, "systems": [{**DATA["systems"][0], "note": note}]}
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(bs.write_pages(bad, self.tmp), [])
+        self.assertEqual(self.read("status.html"), PAGE)
+
+    def test_pages_only_uses_the_existing_json(self):
+        self.site()
+        j = write(self.tmp, "status.json", json.dumps(DATA))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(bs.main(["--pages-only", "--out", str(j), "--site", str(self.tmp)]), 0)
+        self.assertIn("24 Dec 2026, 09:06 CET", self.read("status.html"))
+        self.assertEqual(json.loads(j.read_text()), DATA)
+
+    def test_words_match_the_javascript(self):
+        js = (bs.ROOT / "assets/js/status.js").read_text(encoding="utf-8")
+        blocks = dict(zip(("es", "en"), re.findall(r"[?:] \{ (ok: .*?)\}", js, re.S)))
+        for lang, block in blocks.items():
+            words = dict(re.findall(r"(\w+): '([^']*)'", block))
+            self.assertEqual({k: words.get(k) for k in bs.LABELS[lang]}, bs.LABELS[lang])
+        self.assertEqual(len(blocks), 2)
+
+    def test_the_real_pages_can_be_filled(self):
+        for lang, rel in bs.PAGES.items():
+            out = bs.render_page((bs.ROOT / rel).read_text(encoding="utf-8"), DATA, lang)
+            self.assertEqual(out.count('<article class="st-card">'), 4)
+            self.assertNotIn('id="st-meta" hidden', out)
 
 
 if __name__ == "__main__":

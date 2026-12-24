@@ -1,39 +1,52 @@
-"""Build assets/data/status.json, the data behind /status (Systems status).
+"""Build assets/data/status.json, the data behind /status (Systems status), and write the same cards into the pages.
 
 Runs on Pablo's Mac (launchd, daily 09:30 Berlin), never on GitHub Actions: two of the sources are local files.
 Stdlib only. Every source is independent: if one fails, the others are still published and the script exits 0.
 
 Sources
-(a) Scheduled LLM scoring pipeline: the last line written by the script (contains "Script (" and "US$") in the
-    logs listed in the private config (outside this repository). Only the number of public sources, the items in
-    scope, the cost, the duration and the date are published. Nothing else from that line leaves this machine.
+(a) Scheduled LLM scoring pipeline: the last run found in the logs listed in the private config (outside this
+    repository). Two line formats are read: the daily agent run (sources, items and failures) and the API script
+    (the same plus "Script (...)", with cost and duration). Only the number of public sources, the items in scope,
+    the cost, the duration and the date are published. Nothing else from that line leaves this machine.
 (b) SearchedBy: one public GET to https://searchedby.com/healthz (only "ok" and the response time are published).
 (c) Web/status_inputs/*.json written by other systems (contract in Web/status_inputs/README.md).
     Files whose name starts with "_" are examples and are ignored.
-(d) The date of the last commit of this site, ignoring assets/data/status.json itself.
+(d) The date of the last commit of this site, ignoring the files this script publishes every day.
+
+Pages: with --pages the cards are also written, as plain HTML, inside #st-grid of status.html and es/status.html, so
+the page can be read without JavaScript. assets/js/status.js then replaces them with the same data plus "x h ago".
+tools/build_site.py rewrites both pages without the cards: run --pages-only after it.
 
 The published JSON never carries local paths, e-mail addresses, banned words or the raw log text; validate() enforces it.
 
 Run:   python3 tools/status/build_status.py                 (writes assets/data/status.json)
-       python3 tools/status/build_status.py --stdout        (print, write nothing)
+       python3 tools/status/build_status.py --pages         (the same, plus the cards in the two pages)
+       python3 tools/status/build_status.py --pages-only    (cards from the status.json already there; no network)
+       python3 tools/status/build_status.py --stdout        (print the JSON, write nothing)
 Tests: python3 -m unittest discover -s tools/status -p "test_*.py"
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import json
 import os
 import re
+import shutil
 import ssl
 import subprocess
 import sys
 import time
 import urllib.request
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "data" / "status.json"
+PAGES = {"en": "status.html", "es": "es/status.html"}          # relative to the site root
+DAILY_FILES = ("assets/data/status.json", *PAGES.values())     # what publish_status.sh commits every day
+BERLIN = ZoneInfo("Europe/Berlin")
 # Both locations come from the environment (set in the launchd job), so the public code holds no local paths.
 INPUTS = Path(os.environ["STATUS_INPUTS"]) if os.environ.get("STATUS_INPUTS") else None
 # Local settings that must not be public (log locations, the list of words that may never be published) live
@@ -97,45 +110,69 @@ def sentence(parts: list[str]) -> str:
 
 
 # ------------------------------------------------------------------ (a) scoring pipeline log
-LINE_RE = re.compile(r"^(?P<date>\d{4}-\d{2}-\d{2}): (?P<sources>\d+) fuentes leídas, (?P<items>\d+) avisos")
+# Start of a run line. Between the sources and the items there may be a short remark. The look-behind
+# keeps "1.234 avisos" from being read as 234.
+LINE_RE = re.compile(r"^(?P<date>\d{4}-\d{2}-\d{2}): (?P<sources>\d+) fuentes leídas\b(?P<gap>.{0,300}?)"
+                     r"(?<![\d.,])(?P<items>\d{1,3}(?:\.\d{3})+|\d+) avisos\b")
+SCRIPT_RE = re.compile(r"Script \([^()]*\): \d+ llamada")
 COST_RE = re.compile(r"US\$ (?P<v>\d+(?:,\d+)?)")
 DUR_RE = re.compile(r"duración (?:(?P<m>\d+) min )?(?P<s>\d+) s")
 FAILS_RE = re.compile(r"fallas: (?P<f>.*?)\. Script \(")
+NO_FAILS_RE = re.compile(r"\bsin fallas\b|\bfallas: ninguna\b")
+EXTRA_FAILED_RE = re.compile(r"\bla (?P<total>\d+)\.ª, falla\b")     # "16 read in full (X, the 17th, fails)"
 
 
 def parse_radar_line(line: str) -> dict | None:
-    """Return the publishable facts of one log line, or None if it is not a real script run."""
+    """Return the publishable facts of one log line, or None if it is not a real run.
+
+    "format" is "script" (cost and duration in the line) or "agent" (neither is logged: both stay None, never 0).
+    "sources_failed" is None when the line names failures in free text that cannot be counted for sure.
+    """
     line = line.strip()
     m = LINE_RE.match(line)
-    if not m or "Script (" not in line or "SIMULADO" in line:
+    if not m or "SIMULADO" in line:
         return None
+    sources = int(m.group("sources"))
+    run = {"format": "agent", "date": m.group("date"), "sources": sources, "items": int(m.group("items").replace(".", "")),
+           "cost_usd": None, "duration_s": None, "sources_failed": None, "some_failed": False}
+    if not SCRIPT_RE.search(line):
+        extra = EXTRA_FAILED_RE.search(m.group("gap"))
+        if extra and int(extra.group("total")) > sources:
+            total = int(extra.group("total"))
+            run.update(sources=total, sources_failed=total - sources, some_failed=True)
+        elif "fallas: " in line and "fallas: ninguna" not in line:
+            run["some_failed"] = True
+        elif NO_FAILS_RE.search(line):
+            run["sources_failed"] = 0
+        return run
     script_part = line.split("Script (", 1)[1]
-    if "costo FALTA" in script_part:
-        cost = None
-    else:
+    if "costo FALTA" not in script_part:
         c = COST_RE.search(script_part)
         if not c:
             return None
-        cost = float(c.group("v").replace(",", "."))
+        run["cost_usd"] = float(c.group("v").replace(",", "."))
     d = DUR_RE.search(script_part)
-    duration = int(d.group("m") or 0) * 60 + int(d.group("s")) if d else None
+    if d:
+        run["duration_s"] = int(d.group("m") or 0) * 60 + int(d.group("s"))
     f = FAILS_RE.search(line)
     fails_txt = f.group("f").strip() if f else ""
     failed = 0 if fails_txt in ("", "ninguna") else len(re.findall(r"\([^()]*(?:\([^()]*\)[^()]*)*\)", fails_txt)) or 1
-    return {"date": m.group("date"), "sources": int(m.group("sources")), "items": int(m.group("items")),
-            "cost_usd": cost, "duration_s": duration, "sources_failed": failed}
+    run.update(format="script", sources_failed=failed, some_failed=failed > 0)
+    return run
 
 
-def last_radar_run(logs: list[tuple[Path, str]]) -> tuple[dict, Path] | None:
+def last_radar_run(logs: list[tuple[Path, str]], today: str | None = None) -> tuple[dict, Path] | None:
+    """Newest run over all the logs. Dates after today are typing mistakes: they would look fresh for ever."""
     best = None
     for rank, (path, _label) in enumerate(logs):
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
-        except OSError:
+        except OSError as e:
+            warn(f"pipeline log {rank + 1}: unreadable ({type(e).__name__}), skipped")
             continue
         for line in reversed(lines):
             run = parse_radar_line(line)
-            if run:
+            if run and (today is None or run["date"] <= today):
                 key = (run["date"], -rank)          # latest date wins; on a tie the first log (final) wins
                 if best is None or key > best[0]:
                     best = (key, run, path)
@@ -149,18 +186,20 @@ def radar_status(logs, now: dt.datetime) -> dict:
             "items_label_en": "items in scope", "items_label_es": "ítems en alcance",
             "schedule_en": "Daily, 08:40 Berlin", "schedule_es": "Diario, 08:40 Berlín",
             "kind_en": "Scheduled LLM scoring pipeline", "kind_es": "Pipeline programado de puntaje con LLM"}
-    found = last_radar_run(logs)
+    found = last_radar_run(logs, now.astimezone(BERLIN).date().isoformat())
     if not found:
         return {**base, "last_run_utc": None, "ok": False, "items": None, "cost_usd": None,
                 "note": "No run recorded yet.", "note_es": "Todavía no hay corridas registradas."}
     run, path = found
     n = run["sources"]
+    if run["format"] == "agent":            # the daily agent run has its own slot; 08:40 is the API script
+        base["schedule_en"], base["schedule_es"] = "Daily, 08:52 Berlin", "Diario, 08:52 Berlín"
     base["title_en"] = f"Hiring-signal radar · {n} public sources"
     base["title_es"] = f"Radar de señales de contratación · {n} fuentes públicas"
     last = run["date"]
     try:   # the log line only has the date; the file time gives the hour when it is the same day
         mtime = dt.datetime.fromtimestamp(path.stat().st_mtime, dt.timezone.utc)
-        if mtime.astimezone().date().isoformat() == run["date"]:
+        if mtime.astimezone(BERLIN).date().isoformat() == run["date"]:
             last = iso(mtime)
     except OSError:
         pass
@@ -171,13 +210,17 @@ def radar_status(logs, now: dt.datetime) -> dict:
         k = run["sources_failed"]
         notes.append(f"{k} of {n} sources did not answer")
         notes_es.append(f"{k} de {n} fuentes no respondi{'ó' if k == 1 else 'eron'}")
-    if run["cost_usd"] is None:
+    elif run["some_failed"]:
+        notes.append("some sources did not answer")
+        notes_es.append("algunas fuentes no respondieron")
+    cost_missing = run["format"] == "script" and run["cost_usd"] is None    # the agent run never logs a cost
+    if cost_missing:
         notes.append("cost not reported")
         notes_es.append("costo no informado")
     if not fresh:
         notes.append(f"no run in the last {STALE_HOURS} h")
         notes_es.append(f"sin corridas en las últimas {STALE_HOURS} h")
-    return {**base, "last_run_utc": last, "ok": bool(fresh and run["cost_usd"] is not None),
+    return {**base, "last_run_utc": last, "ok": bool(fresh and not cost_missing and n > (run["sources_failed"] or 0)),
             "items": run["items"], "cost_usd": run["cost_usd"], "duration_s": run["duration_s"],
             "sources_total": n, "sources_failed": run["sources_failed"],
             "note": sentence(notes), "note_es": sentence(notes_es)}
@@ -317,7 +360,8 @@ def site_status(repo: Path = ROOT) -> dict:
             "schedule_en": "Updated on every change", "schedule_es": "Se actualiza con cada cambio",
             "items": None, "cost_usd": None, "link": "https://github.com/pablodpavon/pablodpavon.github.io"}
     try:
-        r = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%cI", "--", ".", ":(exclude)assets/data/status.json"],
+        r = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%cI", "--", ".",
+                            *(f":(exclude){f}" for f in DAILY_FILES)],
                            capture_output=True, text=True, timeout=10, check=True)
         t = parse_iso(r.stdout.strip())
     except (OSError, subprocess.SubprocessError):
@@ -355,22 +399,156 @@ def validate(data: dict) -> list[str]:
     return problems(data)
 
 
+# ------------------------------------------------------------------ the same cards as plain HTML
+# Same words as the T table in assets/js/status.js (a test compares them).
+LABELS = {
+    "en": {"ok": "Running", "bad": "Check", "none": "No data", "last": "Last run", "items": "Processed", "cost": "Cost",
+           "dur": "Duration", "resp": "Response", "sched": "Schedule", "open": "Open", "gen": "Data generated"},
+    "es": {"ok": "Funcionando", "bad": "Revisar", "none": "Sin datos", "last": "Última corrida", "items": "Procesado",
+           "cost": "Costo", "dur": "Duración", "resp": "Respuesta", "sched": "Frecuencia", "open": "Abrir",
+           "gen": "Datos generados"},
+}
+MONTHS = {"en": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(),
+          "es": "ene feb mar abr may jun jul ago sep oct nov dic".split()}
+
+
+def esc(v) -> str:
+    return html.escape(str(v), quote=True)
+
+
+def number(v, lang: str, dec: int = 0) -> str:
+    s = f"{v:,.{dec}f}"
+    return s.translate(str.maketrans(",.", ".,")) if lang == "es" else s
+
+
+def when_html(stamp: str | None, lang: str) -> str:
+    """Absolute date with the year: this text may be read long after it was written, so no "x h ago"."""
+    t = parse_iso(stamp) if stamp else None
+    if t is None:
+        return "—"
+    if len(stamp) == 10:
+        return f'<time datetime="{esc(stamp)}">{t.day} {MONTHS[lang][t.month - 1]} {t.year}</time>'
+    b = t.astimezone(BERLIN)
+    return f'<time datetime="{esc(stamp)}">{b.day} {MONTHS[lang][b.month - 1]} {b.year}, {b:%H:%M %Z}</time>'
+
+
+def card_html(s: dict, lang: str) -> str:
+    """One card, with the same structure as card() in assets/js/status.js."""
+    lab = LABELS[lang]
+
+    def pick(key: str) -> str:
+        return s.get(f"{key}_{lang}") or s.get(f"{key}_en") or s.get(key) or ""
+
+    state = "none" if s.get("last_run_utc") is None else "ok" if s.get("ok") else "bad"
+    kind = f"<small>{esc(pick('kind'))}</small>" if pick("kind") else ""
+    rows = [(lab["last"], when_html(s.get("last_run_utc"), lang))]
+    if s.get("items") is not None:
+        rows.append((lab["items"], esc(f"{number(s['items'], lang)} {pick('items_label')}".strip())))
+    if s.get("cost_usd") is not None:
+        c = s["cost_usd"]
+        rows.append((lab["cost"], "US$ " + (number(c, lang, 4 if c < 1 else 2) if c else "0")))
+    if s.get("duration_s") is not None:
+        m, sec = divmod(int(s["duration_s"]), 60)
+        rows.append((lab["dur"], f"{m} min {sec:02d} s" if m else f"{sec} s"))
+    if s.get("latency_ms") is not None:
+        rows.append((lab["resp"], f"{number(s['latency_ms'], lang)} ms"))
+    if pick("schedule"):
+        rows.append((lab["sched"], esc(pick("schedule"))))
+    out = ['  <article class="st-card">',
+           f'    <div class="st-head"><div><h2>{esc(pick("title"))}</h2>{kind}</div>'
+           f'<span class="st-state {state}"><i></i>{lab[state]}</span></div>',
+           '    <dl class="st-rows">' + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows) + "</dl>"]
+    note = (s.get("note_es") or s.get("note")) if lang == "es" else s.get("note")
+    if note:
+        out.append(f'    <p class="st-note">{esc(note)}</p>')
+    link = s.get("link") or ""
+    if link.startswith("https://"):
+        label = link[len("https://"):].rstrip("/")
+        out.append(f'    <p class="st-note"><a href="{esc(link)}" rel="noopener">{lab["open"]}: {esc(label)}</a></p>')
+    return "\n".join(out + ["  </article>"])
+
+
+def replace_inner(page: str, elem_id: str, inner: str) -> str:
+    """Replace what is inside the element with that id, counting nested tags of the same name."""
+    found = list(re.finditer(rf'<([a-z0-9]+)\b[^>]*\bid="{re.escape(elem_id)}"[^>]*>', page))
+    if len(found) != 1:
+        raise ValueError(f"#{elem_id} found {len(found)} times")
+    start, depth = found[0].end(), 1
+    for tag in re.compile(rf"<(/?){found[0].group(1)}\b[^>]*>").finditer(page, start):
+        depth += -1 if tag.group(1) else 1
+        if depth == 0:
+            return page[:start] + inner + page[tag.start():]
+    raise ValueError(f"#{elem_id} is not closed")
+
+
+def render_page(page: str, data: dict, lang: str) -> str:
+    """The page with the cards of `data` inside #st-grid and the date in #st-meta. Nothing else changes."""
+    if not data.get("systems"):
+        raise ValueError("no systems to show")
+    page = replace_inner(page, "st-grid", "\n" + "\n".join(card_html(s, lang) for s in data["systems"]) + "\n")
+    if 'id="st-meta"' in page:
+        page = replace_inner(page, "st-meta", f'{LABELS[lang]["gen"]}: {when_html(data.get("generated_utc"), lang)}')
+        page = re.sub(r'(<[a-z]+\b[^>]*\bid="st-meta"[^>]*?)\s+hidden(?=[\s>])', r"\1", page)
+    return page
+
+
+def write_atomic(path: Path, text: str) -> None:
+    tmp = path.with_name(f".{path.name}.tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        shutil.copymode(path, tmp)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def write_pages(data: dict, root: Path = ROOT) -> list[str]:
+    """Write the cards into both pages. A page that cannot be written is left as it was; the data is published anyway."""
+    bad = validate(data)
+    if bad:
+        warn("pages not written, the data failed the publish check: " + "; ".join(bad))
+        return []
+    done = []
+    for lang, rel in PAGES.items():
+        try:
+            path = root / rel
+            write_atomic(path, render_page(path.read_text(encoding="utf-8"), data, lang))
+            done.append(rel)
+        except Exception as e:  # noqa: BLE001  (a page problem never blocks status.json)
+            warn(f"{rel}: cards not written ({type(e).__name__}: {e if isinstance(e, ValueError) else 'see the file'})")
+    return done
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--inputs", type=Path, default=INPUTS)
-    ap.add_argument("--stdout", action="store_true", help="print the JSON instead of writing it")
+    ap.add_argument("--site", type=Path, default=ROOT, help="site root that holds the pages (default: this repo)")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--stdout", action="store_true", help="print the JSON instead of writing it")
+    mode.add_argument("--pages", action="store_true", help="also write the cards into status.html and es/status.html")
+    mode.add_argument("--pages-only", action="store_true", help="only the cards, from the existing JSON; no network")
     ap.add_argument("--offline", action="store_true", help="skip the SearchedBy GET (marks it as not checked)")
     a = ap.parse_args(argv)
+    if a.pages_only:
+        try:
+            data = json.loads(a.out.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            warn(f"{a.out.name}: unreadable ({type(e).__name__}), pages not written")
+            return 0
+        print("status: cards written in " + (", ".join(write_pages(data, a.site)) or "no page"))
+        return 0
     fetch = (lambda: (False, None, "Not checked in this run.")) if a.offline else fetch_health
     data = build(inputs=a.inputs, fetch=fetch)
     text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
     if a.stdout:
         sys.stdout.write(text)
-    else:
-        a.out.parent.mkdir(parents=True, exist_ok=True)
-        a.out.write_text(text, encoding="utf-8")
-        print(f"status: wrote {a.out.name} with {len(data['systems'])} systems")
+        return 0
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(text, encoding="utf-8")
+    print(f"status: wrote {a.out.name} with {len(data['systems'])} systems")
+    if a.pages:
+        print("status: cards written in " + (", ".join(write_pages(data, a.site)) or "no page"))
     return 0
 
 
