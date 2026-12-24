@@ -110,10 +110,10 @@ def sentence(parts: list[str]) -> str:
 
 
 # ------------------------------------------------------------------ (a) scoring pipeline log
-# Start of a run line. Between the sources and the items there may be a short remark. The look-behind
-# keeps "1.234 avisos" from being read as 234.
+# Start of a run line. Between the sources and the items there may be a short remark, which can hold other counts:
+# only "N avisos vigentes" is the number of items. The look-behind keeps "1.234" from being read as 234.
 LINE_RE = re.compile(r"^(?P<date>\d{4}-\d{2}-\d{2}): (?P<sources>\d+) fuentes leídas\b(?P<gap>.{0,300}?)"
-                     r"(?<![\d.,])(?P<items>\d{1,3}(?:\.\d{3})+|\d+) avisos\b")
+                     r"(?<![\d.,])(?P<items>\d{1,3}(?:\.\d{3})+|\d+) avisos vigentes\b")
 SCRIPT_RE = re.compile(r"Script \([^()]*\): \d+ llamada")
 COST_RE = re.compile(r"US\$ (?P<v>\d+(?:,\d+)?)")
 DUR_RE = re.compile(r"duración (?:(?P<m>\d+) min )?(?P<s>\d+) s")

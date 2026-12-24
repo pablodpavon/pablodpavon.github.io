@@ -89,7 +89,11 @@ class ParseLine(unittest.TestCase):
         self.assertEqual((r["sources_failed"], r["some_failed"]), (None, True))
 
     def test_thousands_separator_is_not_cut(self):
-        self.assertEqual(bs.parse_radar_line("2026-11-02: 17 fuentes leídas, 1.234 avisos")["items"], 1234)
+        self.assertEqual(bs.parse_radar_line("2026-11-02: 17 fuentes leídas, 1.234 avisos vigentes")["items"], 1234)
+
+    def test_other_counts_before_the_items_are_not_used(self):
+        r = bs.parse_radar_line("2026-11-02: 17 fuentes leídas (una dio 3 avisos repetidos), 90 avisos vigentes; sin fallas")
+        self.assertEqual(r["items"], 90)
 
     def test_dry_runs_and_other_lines_are_ignored(self):
         for line in (DRY, AGENT_ADDENDUM, "# Log", ""):
