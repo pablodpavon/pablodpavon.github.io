@@ -8,6 +8,7 @@ import contextlib
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -119,6 +120,23 @@ class PickLog(unittest.TestCase):
         p = write(self.tmp, "log.md", TASK + "\n" + AGENT_OK.replace("2026-11-02", "2027-11-02") + "\n")
         self.assertEqual(bs.last_radar_run([(p, "x")], "2026-11-01")[0]["date"], "2026-11-01")
 
+    def test_a_run_line_in_other_words_is_reported_and_skipped(self):
+        odd = "2026-11-03: 17 fuentes, sin fallas; 210 avisos vigentes"
+        p = write(self.tmp, "log.md", AGENT_OK + "\n  " + odd + "\n")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            run, _ = bs.last_radar_run([(p, "x")], "2026-11-03")
+        self.assertEqual((run["date"], run["newer_unread"]), ("2026-11-02", True))
+        self.assertIn("the line of 2026-11-03 was not understood", err.getvalue())
+        self.assertNotIn("210", err.getvalue())          # the text of the line never goes to the error log
+
+    def test_lines_that_are_not_runs_are_not_reported(self):
+        p = write(self.tmp, "log.md", "\n".join(["# Log", AGENT_OK, AGENT_ADDENDUM, DRY, ""]))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            run, _ = bs.last_radar_run([(p, "x")])
+        self.assertEqual((run["date"], run["newer_unread"], err.getvalue()), ("2026-11-02", False, ""))
+
     def test_empty_log(self):
         for text in ("", "# Log\n"):
             self.assertIsNone(bs.last_radar_run([(write(self.tmp, "log.md", text), "x")]))
@@ -182,6 +200,16 @@ class RadarStatus(unittest.TestCase):
         s = bs.radar_status([(p, "final")], ran + dt.timedelta(hours=49))
         self.assertFalse(s["ok"])
         self.assertEqual(s["note"], "No run in the last 48 h.")
+
+    def test_an_unreadable_newer_line_is_not_called_no_run(self):
+        p = write(self.tmp, "log.md", AGENT_OK + "\n2026-11-05: 17 fuentes, sin fallas; 210 avisos vigentes\n")
+        now = dt.datetime(2026, 11, 5, 9, 0, tzinfo=dt.timezone.utc)
+        touch(p, now)
+        with contextlib.redirect_stderr(io.StringIO()):
+            s = bs.radar_status([(p, "final")], now)
+        self.assertFalse(s["ok"])
+        self.assertEqual((s["note"], s["note_es"]),
+                         ("The latest log entry could not be read.", "No se pudo leer el último registro."))
 
     def test_a_run_that_read_nothing_is_not_ok(self):
         p = write(self.tmp, "log.md", "2026-11-01: 0 fuentes leídas, 0 avisos vigentes; fallas: todas.\n")
@@ -462,6 +490,106 @@ class Pages(unittest.TestCase):
             out = bs.render_page((bs.ROOT / rel).read_text(encoding="utf-8"), DATA, lang)
             self.assertEqual(out.count('<article class="st-card">'), 4)
             self.assertNotIn('id="st-meta" hidden', out)
+
+
+@unittest.skipUnless(shutil.which("zsh"), "publish_status.sh runs on zsh")
+class Publish(unittest.TestCase):
+    """publish_status.sh against a local repository: no network, and nothing leaves the temporary folder."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.repo, self.bare = self.tmp / "site", self.tmp / "origin.git"
+        self.log = write(self.tmp, "log.md", TASK + "\n")
+        cfg = write(self.tmp, "private.json", json.dumps({"pipeline_logs": [str(self.log)], "banned": []}))
+        self.env = {**os.environ, "STATUS_PRIVATE": str(cfg), "STATUS_INPUTS": str(self.tmp / "none")}
+        here = Path(__file__).resolve().parent
+        code = (here / "build_status.py").read_text(encoding="utf-8")
+        self.assertIn(bs.HEALTH_URL, code)
+        write(self.repo, "tools/status/build_status.py", code.replace(bs.HEALTH_URL, "http://127.0.0.1:9/healthz"))
+        write(self.repo, "tools/status/publish_status.sh", (here / "publish_status.sh").read_text(encoding="utf-8"))
+        write(self.repo, ".gitignore", "__pycache__/\n")
+        write(self.repo, "assets/data/status.json", "{}\n")
+        for rel in bs.PAGES.values():
+            write(self.repo, rel, PAGE)
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.bare)], check=True)
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "test@invalid")
+        self.git("config", "user.name", "test")
+        self.git("add", ".")
+        self.git("commit", "-qm", "site")
+        self.git("remote", "add", "origin", str(self.bare))
+        self.git("push", "-q", "origin", "main")
+
+    def git(self, *a):
+        return subprocess.run(["git", "-C", str(self.repo), *a], check=True, capture_output=True, text=True).stdout
+
+    def publish(self, **env):
+        return subprocess.run(["zsh", str(self.repo / "tools/status/publish_status.sh")], env={**self.env, **env},
+                              capture_output=True, text=True, timeout=60)
+
+    def published(self):
+        """Files in the last commit of origin."""
+        r = subprocess.run(["git", "-C", str(self.bare), "show", "--format=", "--name-only", "main"],
+                           check=True, capture_output=True, text=True)
+        return sorted(r.stdout.split())
+
+    def hook(self, name, text):
+        h = write(self.repo, f".git/hooks/{name}", "#!/bin/sh\n" + text + "\n")
+        h.chmod(0o755)
+        return h
+
+    def assert_all_published(self):
+        r = self.publish()
+        self.assertIn("published", r.stdout.splitlines(), r.stderr)
+        self.assertEqual(self.published(), sorted(bs.DAILY_FILES))
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_normal_run(self):
+        self.assert_all_published()
+
+    def test_recovers_after_a_failed_commit(self):
+        h = self.hook("pre-commit", "exit 1")
+        self.assertNotEqual(self.publish().returncode, 0)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        h.unlink()
+        self.assert_all_published()
+
+    def test_recovers_after_a_failed_push(self):
+        h = self.hook("pre-push", "exit 1")
+        self.assertNotEqual(self.publish().returncode, 0)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        h.unlink()
+        self.log.write_text(AGENT_OK + "\n", encoding="utf-8")          # the next day: with new data
+        r = self.publish()
+        self.assertIn("published", r.stdout.splitlines(), r.stderr)
+        self.assertEqual(self.git("rev-parse", "main"), self.git("rev-parse", "origin/main"))
+
+    def test_recovers_after_being_stopped(self):
+        fake = write(self.tmp, "bin/python3", f'#!/bin/sh\n"{sys.executable}" "$@"\nkill -TERM $PPID\n')
+        fake.chmod(0o755)
+        r = self.publish(PATH=f"{fake.parent}:{os.environ['PATH']}")
+        self.assertEqual(r.returncode, 143, r.stderr)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assert_all_published()
+
+    def test_recovers_when_git_was_locked(self):
+        lock = write(self.repo, ".git/index.lock", "")
+        self.assertNotEqual(self.publish().returncode, 0)
+        self.assertNotEqual(self.git("status", "--porcelain"), "")       # git could not clean up either
+        lock.unlink()
+        self.assert_all_published()
+
+    def test_a_page_edited_by_hand_stays_and_only_the_data_goes_out(self):
+        page = self.repo / "status.html"
+        edited = page.read_text(encoding="utf-8").replace("how it works", "half-made text")
+        page.write_text(edited, encoding="utf-8")
+        h = self.hook("pre-commit", "exit 1")
+        self.assertNotEqual(self.publish().returncode, 0)                # a failure must not take the edit away
+        self.assertEqual(page.read_text(encoding="utf-8"), edited)
+        h.unlink()
+        self.assertIn("local edits", self.publish().stdout)
+        self.assertEqual(self.published(), ["assets/data/status.json"])
+        self.assertEqual(page.read_text(encoding="utf-8"), edited)
 
 
 if __name__ == "__main__":

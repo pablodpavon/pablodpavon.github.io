@@ -22,6 +22,7 @@ The published JSON never carries local paths, e-mail addresses, banned words or 
 Run:   python3 tools/status/build_status.py                 (writes assets/data/status.json)
        python3 tools/status/build_status.py --pages         (the same, plus the cards in the two pages)
        python3 tools/status/build_status.py --pages-only    (cards from the status.json already there; no network)
+       python3 tools/status/build_status.py --pages-edited  (exit 3 if the pages have hand-made changes; writes nothing)
        python3 tools/status/build_status.py --stdout        (print the JSON, write nothing)
 Tests: python3 -m unittest discover -s tools/status -p "test_*.py"
 """
@@ -122,6 +123,9 @@ NO_FAILS_RE = re.compile(r"\bsin fallas\b|\bfallas: ninguna\b")
 EXTRA_FAILED_RE = re.compile(r"\bla (?P<total>\d+)\.ª, falla\b")     # "16 read in full (X, the 17th, fails)"
 
 
+RUN_START_RE = re.compile(r"\d{4}-\d{2}-\d{2}: ")                     # what every run line starts with, whatever follows
+
+
 def parse_radar_line(line: str) -> dict | None:
     """Return the publishable facts of one log line, or None if it is not a real run.
 
@@ -162,7 +166,11 @@ def parse_radar_line(line: str) -> dict | None:
 
 
 def last_radar_run(logs: list[tuple[Path, str]], today: str | None = None) -> tuple[dict, Path] | None:
-    """Newest run over all the logs. Dates after today are typing mistakes: they would look fresh for ever."""
+    """Newest run over all the logs. Dates after today are typing mistakes: they would look fresh for ever.
+
+    The daily log is free text. A run line that cannot be read is reported and skipped, and the run that is used
+    instead carries "newer_unread", so the page does not say that nothing ran.
+    """
     best = None
     for rank, (path, _label) in enumerate(logs):
         try:
@@ -170,9 +178,15 @@ def last_radar_run(logs: list[tuple[Path, str]], today: str | None = None) -> tu
         except OSError as e:
             warn(f"pipeline log {rank + 1}: unreadable ({type(e).__name__}), skipped")
             continue
-        for line in reversed(lines):
+        unread = ""
+        for line in map(str.strip, reversed(lines)):
             run = parse_radar_line(line)
+            if run is None and RUN_START_RE.match(line) and "SIMULADO" not in line:
+                warn(f"pipeline log {rank + 1}: the line of {line[:10]} was not understood, skipped")
+                if today is None or line[:10] <= today:
+                    unread = max(unread, line[:10])
             if run and (today is None or run["date"] <= today):
+                run["newer_unread"] = unread > run["date"]
                 key = (run["date"], -rank)          # latest date wins; on a tie the first log (final) wins
                 if best is None or key > best[0]:
                     best = (key, run, path)
@@ -217,7 +231,10 @@ def radar_status(logs, now: dt.datetime) -> dict:
     if cost_missing:
         notes.append("cost not reported")
         notes_es.append("costo no informado")
-    if not fresh:
+    if not fresh and run["newer_unread"]:
+        notes.append("the latest log entry could not be read")
+        notes_es.append("no se pudo leer el último registro")
+    elif not fresh:
         notes.append(f"no run in the last {STALE_HOURS} h")
         notes_es.append(f"sin corridas en las últimas {STALE_HOURS} h")
     return {**base, "last_run_utc": last, "ok": bool(fresh and not cost_missing and n > (run["sources_failed"] or 0)),
@@ -492,6 +509,20 @@ def render_page(page: str, data: dict, lang: str) -> str:
     return page
 
 
+def pages_edited(root: Path = ROOT) -> bool:
+    """True if a page differs from the last commit in anything but the cards and their date (hand-made changes).
+
+    A run that was cut short, or --pages typed by hand, only leaves new cards behind: those can be written again.
+    """
+    blank = {"generated_utc": None, "systems": [{"title_en": "-"}]}
+    for lang, rel in PAGES.items():
+        head = subprocess.run(["git", "-C", str(root), "show", f"HEAD:{rel}"], capture_output=True, timeout=10, check=True)
+        if (render_page(head.stdout.decode("utf-8"), blank, lang)
+                != render_page((root / rel).read_bytes().decode("utf-8"), blank, lang)):
+            return True
+    return False
+
+
 def write_atomic(path: Path, text: str) -> None:
     tmp = path.with_name(f".{path.name}.tmp")
     try:
@@ -528,8 +559,16 @@ def main(argv=None) -> int:
     mode.add_argument("--stdout", action="store_true", help="print the JSON instead of writing it")
     mode.add_argument("--pages", action="store_true", help="also write the cards into status.html and es/status.html")
     mode.add_argument("--pages-only", action="store_true", help="only the cards, from the existing JSON; no network")
+    mode.add_argument("--pages-edited", action="store_true",
+                      help="write nothing; exit 0 if the pages only differ from the last commit in the cards, 3 if not")
     ap.add_argument("--offline", action="store_true", help="skip the SearchedBy GET (marks it as not checked)")
     a = ap.parse_args(argv)
+    if a.pages_edited:
+        try:
+            return 3 if pages_edited(a.site) else 0
+        except Exception as e:  # noqa: BLE001  (when in doubt, the pages count as edited and are left alone)
+            warn(f"pages not compared ({type(e).__name__}), taken as edited")
+            return 3
     if a.pages_only:
         try:
             data = json.loads(a.out.read_text(encoding="utf-8"))

@@ -18,9 +18,16 @@ git pull --ff-only --quiet origin main
 # publish the data only: this script goes out every day with no review and must never carry a half-made page.
 FILES=(assets/data/status.json)
 PAGES=(status.html es/status.html)
-if git diff --quiet HEAD -- "${PAGES[@]}"; then
-  /usr/bin/env python3 tools/status/build_status.py --pages
+
+# If the run fails before the commit, put the generated files back as they were in the last one: staged leftovers
+# would stop every later run. TERM, INT and HUP have to end in exit, or zsh skips the EXIT trap.
+trap 'rc=$?; if (( rc )); then git restore --staged --worktree -- "${FILES[@]}" || echo "leftovers not cleaned"; fi' EXIT
+trap 'exit 143' TERM INT HUP
+
+# Cards left by a run that could not clean up (power cut, git lock) are not local edits: they are written again.
+if git diff --quiet HEAD -- "${PAGES[@]}" || /usr/bin/env python3 tools/status/build_status.py --pages-edited; then
   FILES+=("${PAGES[@]}")
+  /usr/bin/env python3 tools/status/build_status.py --pages
 else
   echo "local edits in the status pages: publishing the data only"
   /usr/bin/env python3 tools/status/build_status.py
