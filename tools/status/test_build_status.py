@@ -544,6 +544,22 @@ class Publish(unittest.TestCase):
         self.assertEqual(self.published(), sorted(bs.DAILY_FILES))
         self.assertEqual(self.git("status", "--porcelain"), "")
 
+    def leave_cards_behind(self):
+        """A run that fails and cannot clean up either: its three files stay changed in the folder."""
+        lock = write(self.repo, ".git/index.lock", "")
+        self.assertNotEqual(self.publish().returncode, 0)
+        lock.unlink()
+        self.assertEqual(self.git("diff", "--name-only").split(), sorted(bs.DAILY_FILES))
+
+    def push_from_another_copy(self, files):
+        """What a web release does: those files change in another clone and reach origin before the next daily run."""
+        other = self.tmp / "other"
+        self.git("clone", "-q", str(self.bare), str(other))
+        for rel, text in files.items():
+            write(other, rel, text)
+        self.git("-C", str(other), "-c", "user.email=test@invalid", "-c", "user.name=test", "commit", "-qam", "release")
+        self.git("-C", str(other), "push", "-q", "origin", "main")
+
     def test_normal_run(self):
         self.assert_all_published()
 
@@ -577,6 +593,20 @@ class Publish(unittest.TestCase):
         self.assertNotEqual(self.publish().returncode, 0)
         self.assertNotEqual(self.git("status", "--porcelain"), "")       # git could not clean up either
         lock.unlink()
+        self.assert_all_published()
+
+    def test_recovers_when_the_pages_also_changed_in_another_copy(self):
+        self.leave_cards_behind()
+        self.push_from_another_copy({rel: PAGE.replace("how it works", "new text") for rel in bs.PAGES.values()})
+        self.assert_all_published()
+        for rel in bs.PAGES.values():
+            page = (self.repo / rel).read_text(encoding="utf-8")
+            self.assertIn("new text", page)                              # the change made outside is kept
+            self.assertIn('<article class="st-card">', page)
+
+    def test_recovers_when_the_data_also_changed_in_another_copy(self):
+        self.leave_cards_behind()
+        self.push_from_another_copy({"assets/data/status.json": '{"from": "another copy"}\n'})
         self.assert_all_published()
 
     def test_a_page_edited_by_hand_stays_and_only_the_data_goes_out(self):

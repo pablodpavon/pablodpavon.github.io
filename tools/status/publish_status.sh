@@ -12,6 +12,11 @@ echo "=== $(date '+%Y-%m-%d %H:%M:%S') publish_status"
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 if [[ "$BRANCH" != "main" ]]; then echo "not on main ($BRANCH): nothing published"; exit 0; fi
 if ! git diff --cached --quiet; then echo "staged changes present: nothing published"; exit 0; fi
+# Generated files left by a run that could not clean up: put them back, or the pull refuses when origin changed them too.
+DAILY=(assets/data/status.json status.html es/status.html)
+if ! git diff --quiet -- "${DAILY[@]}" && /usr/bin/env python3 tools/status/build_status.py --pages-edited; then
+  git restore --worktree -- "${DAILY[@]}"
+fi
 git pull --ff-only --quiet origin main
 
 # The pages also hold hand-made content. If either one differs from the last commit (somebody is working on it),
