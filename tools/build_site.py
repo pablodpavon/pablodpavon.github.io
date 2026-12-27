@@ -34,9 +34,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_cases  # noqa: E402
-import build_legal  # noqa: E402  (Impressum and privacy notice, AJ-47, 1-nov-2026)
+import build_legal  # noqa: E402  (Impressum and privacy notice)
 import build_vitrina  # noqa: E402  (/systems, /status, /links, 1-nov-2026)
 import build_notes  # noqa: E402  (/notes/, English only, 24-nov-2026)
+from status import build_status  # noqa: E402  (the four cards of /status, written into the HTML)
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -45,7 +46,7 @@ SITE = "https://pablodpavon.com"
 LANGS = ("en", "es")
 DEFAULT = "en"                     # served at the root and used as x-default
 UPDATED = "2026-10-21"             # base dateModified / lastmod: the last change that touched every page
-HOME_UPDATED = "2026-12-02"        # the home: test count and German level (2-dec-2026); bump with each home change
+HOME_UPDATED = build_cases.SITE_UPDATED   # the home; the date is set once, in build_cases.py
 
 
 def modified(published: str, updated: str = UPDATED) -> str:
@@ -55,11 +56,10 @@ def modified(published: str, updated: str = UPDATED) -> str:
 PERSON_ID = SITE + "/#person"
 WEBSITE_ID = SITE + "/#website"
 NAME = "Pablo Pavon"
-JOB_TITLE = "Business Analyst"         # no "Senior" since D187; AI process automation since D231
+JOB_TITLE = "Business Analyst"
 EMAIL = "contact@pablodpavon.com"
 LINKEDIN = "https://www.linkedin.com/in/pablo-damian-pavon"
 GITHUB = "https://github.com/pablodpavon"
-UPWORK = "https://www.upwork.com/freelancers/pablopavon"
 OG_LOCALE = {"en": "en_US", "es": "es_AR"}
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
@@ -68,7 +68,7 @@ URL_ATTRS = {"href", "src", "data-zoom-src", "poster"}
 
 # ------------------------------------------------------------------ page metadata
 HOME = {
-    "title": {   # D231 (15-nov-2026): Servicio_Optimizacion_IA/Borradores/Web_cambios_pablodpavon_v1.md §0
+    "title": {
         "en": "Pablo Pavon · AI process automation for small teams · Berlin",
         "es": "Pablo Pavon · Procesos con IA para equipos chicos · Berlín",
     },
@@ -83,22 +83,22 @@ HOME = {
     "published": "2026-10-13",
 }
 
-PERSON_DESCRIPTION = {   # D231: spec §8 (experience intro) in the third person + the SearchedBy line of the hero (§2)
+PERSON_DESCRIPTION = {   # the experience intro of the home, in the third person
     "en": "Pablo Pavon is a freelance business analyst based in Berlin, Germany, originally from Argentina. "
           "He works remotely with small and mid-sized companies and teams in Argentina, Latin America, Israel and Europe, "
           "in Spanish, English and German. He specialises in reviewing how teams work and moving the repetitive part to AI "
           "with controls: one place for the team's AI work, automations that report their own failures, and finance processes "
           "that run themselves. He developed two products that are already live: SearchedBy and NexYn. "
-          "He has ten years of experience across banking, e-commerce, marketing analytics and insurance.",
+          "He has more than ten years of experience across banking, e-commerce, marketing analytics and insurance.",
     "es": "Pablo Pavon es business analyst freelance con base en Berlín, Alemania, y origen argentino. "
           "Trabaja en remoto con empresas chicas y medianas y con equipos de Argentina, Latinoamérica, Israel y Europa, "
           "en español, inglés y alemán. Se especializa en revisar cómo trabajan los equipos y pasar a la IA la parte repetitiva, "
           "con controles: la IA del equipo en un solo lugar, automatizaciones que avisan cuando fallan y procesos de finanzas "
           "que corren solos. Desarrolló dos productos que ya están en línea: SearchedBy y NexYn. "
-          "Tiene diez años de experiencia en banca, e-commerce, analítica de marketing y seguros.",
+          "Tiene más de diez años de experiencia en banca, e-commerce, analítica de marketing y seguros.",
 }
 
-SERVICES = [  # (en name, es name, en description, es description, anchor) · the six cards of the home, D231 (spec §3)
+SERVICES = [  # (en name, es name, en description, es description, anchor) · the six cards of the home
     ("AI process review", "Revisión de procesos con IA",
      "An inventory of your recurring work, written by your own AI from a task I send; a review area by area; up to seven decisions, each with a recommended option.",
      "Un inventario del trabajo que se repite, escrito por tu propia IA a partir de una tarea que te paso; una revisión área por área; hasta siete decisiones, cada una con una opción recomendada.",
@@ -127,7 +127,7 @@ SERVICES = [  # (en name, es name, en description, es description, anchor) · th
 
 KNOWS_ABOUT = ["AI process automation", "Business process analysis", "Claude Code", "Workflow automation", "Business analysis",
                "Requirements engineering", "User stories", "Process mapping", "Bank reconciliation", "Accounts payable control",
-               "Cash flow forecasting", "Data migration", "Data quality", "AI-assisted reporting", "Python", "SQL", "GDPR"]  # D231
+               "Cash flow forecasting", "Data migration", "Data quality", "AI-assisted reporting", "Python", "SQL", "GDPR"]
 
 AREA_SERVED = ["Germany", "European Union", "Argentina", "Latin America", "Israel", "United States"]
 
@@ -302,7 +302,7 @@ def person_node(lang: str, full: bool) -> dict:
     node = {
         "@type": "Person", "@id": PERSON_ID, "name": NAME, "givenName": "Pablo", "familyName": "Pavon",
         "alternateName": ["Pablo Pavón", "Pablo Damián Pavón", "Pablo D. Pavon"],
-        "url": SITE + "/", "jobTitle": JOB_TITLE, "sameAs": [LINKEDIN, GITHUB, UPWORK],
+        "url": SITE + "/", "jobTitle": JOB_TITLE, "sameAs": [LINKEDIN, GITHUB],
     }
     if not full:
         return node
@@ -388,13 +388,13 @@ def vitrina_jsonld(rel: str, page: dict, lang: str) -> dict:
         {"@type": page["type"], "@id": url + "#webpage", "url": url, "name": page["title"][lang],
          "description": page["description"][lang], "inLanguage": lang, "isPartOf": {"@id": WEBSITE_ID},
          "about": {"@id": PERSON_ID}, "author": {"@id": PERSON_ID},
-         "datePublished": page["published"], "dateModified": page["published"]},
+         "datePublished": page["published"], "dateModified": modified(page["published"], page["updated"])},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": UI[lang]["home"], "item": page_url("index.html", lang)},
             {"@type": "ListItem", "position": 2, "name": page["title"][lang], "item": url}]},
         person_node(lang, full=False),
     ]
-    if page.get("service"):                          # service page (D231): the page is about one Service
+    if page.get("service"):                          # service page: the page is about one Service
         graph[0]["mainEntity"] = {"@id": url + "#service"}
         graph.insert(1, {"@type": "Service", "@id": url + "#service", "name": page["service"][lang],
                          "serviceType": page["service"]["en"], "description": page["description"][lang], "url": url,
@@ -548,11 +548,11 @@ def pages() -> list[tuple[str, dict]]:
                 "published": c["published"], "modified": modified(c["published"], c.get("updated", UPDATED)),
                 "css": ["/assets/css/vitrina.css"],          # nav with the Systems link (1-nov-2026)
                 "jsonld": case_jsonld(c, l)} for l in LANGS}))
-    for rel, page in build_vitrina.PAGES.items():     # /systems, /status, /links (1-nov-2026), /ai-process-review (D231): indexed, in the sitemap
+    for rel, page in build_vitrina.PAGES.items():     # /systems, /status, /links (1-nov-2026), /ai-process-review: indexed, in the sitemap
         items.append((rel, {
             l: {"title": page.get("seo_title", {}).get(l) or page["title"][l] + " · " + NAME, "description": page["description"][l],
                 "image": f"/assets/og/{page.get('og', 'home')}-{l}.png", "image_alt": page["image_alt"][l],
-                "published": page["published"], "modified": page["published"], "kind": "page",
+                "published": page["published"], "modified": modified(page["published"], page["updated"]), "kind": "page",
                 "css": ["/assets/css/vitrina.css"], "jsonld": vitrina_jsonld(rel, page, l)} for l in LANGS}))
     notes = build_notes.published()                  # /notes/ (24-nov-2026): English only, in the sitemap
     if notes:
@@ -568,7 +568,7 @@ def pages() -> list[tuple[str, dict]]:
                 "image": "/assets/og/home-en.png", "image_alt": HOME["image_alt"]["en"], "published": n["date"],
                 "modified": n.get("update", {}).get("date", n["date"]), "langs": ("en",), "section": "Notes",
                 "css": ["/assets/css/vitrina.css", "/assets/css/notes.css"], "jsonld": note_jsonld(n)}}))
-    for rel, page in build_legal.PAGES.items():       # AJ-47 (1-nov-2026): noindex, outside the sitemap
+    for rel, page in build_legal.PAGES.items():       # noindex, outside the sitemap
         items.append((rel, {
             l: {"title": page["title"][l] + " · " + NAME, "description": page["description"][l],
                 "image": f"/assets/og/home-{l}.png", "image_alt": HOME["image_alt"][l], "published": page["published"],
@@ -605,7 +605,9 @@ def write_robots():
         "# All crawlers are welcome, including AI search crawlers (OAI-SearchBot, Claude-SearchBot, PerplexityBot)\n"
         "# and AI training crawlers (GPTBot, ClaudeBot, Google-Extended). A summary for language models is at /llms.txt.\n"
         "User-agent: *\n"
-        "Allow: /\n\n"
+        "Allow: /\n"
+        "Disallow: /src/\n"
+        "Disallow: /tools/\n\n"
         f"Sitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 
 
@@ -636,8 +638,8 @@ Site last updated: {max([HOME_UPDATED, UPDATED] + [modified(c["published"], c.ge
 - [Procesos con IA, español]({page_url('ai-process-review.html', 'es')}): la misma página en español
 - [Portfolio]({page_url('portfolio.html', 'en')}): every project grouped by kind: a real pilot without names, products and tools I built, automations that run on their own, a prototype, demos on synthetic data, and what I can build
 - [Portfolio, español]({page_url('portfolio.html', 'es')}): la misma página en español
-- [Systems I built and run]({page_url('systems.html', 'en')}): what each system does, what runs on its own, links to the case and the code
-- [Systems status]({page_url('status.html', 'en')}): last run, items processed, cost and state of each scheduled system, generated daily (data: {SITE}/assets/data/status.json)
+- [Systems I built]({page_url('systems.html', 'en')}): what each system does, what runs on its own, links to the case and the code
+- [Systems status]({page_url('status.html', 'en')}): last run, items processed and state of each scheduled system, generated daily (data: {SITE}/assets/data/status.json)
 - [Notes]({page_url('notes/index.html', 'en')}): short notes in English on what Pablo builds with AI, how he checks it and what broke; each one first posted on LinkedIn
 - [Links]({page_url('links.html', 'en')}): all profiles on one page
 - [CV (English, PDF)]({SITE}/assets/CV_Pablo_Pavon_EN.pdf)
@@ -662,7 +664,6 @@ Site last updated: {max([HOME_UPDATED, UPDATED] + [modified(c["published"], c.ge
 ## Profiles
 - LinkedIn: {LINKEDIN}
 - GitHub: {GITHUB}
-- Upwork: {UPWORK}
 
 ## Contact
 - Email: {EMAIL}
@@ -695,6 +696,7 @@ def main():
     write_robots()
     write_llms_txt()
     print("wrote sitemap.xml, robots.txt, llms.txt")
+    build_status.main(["--pages-only"])
     if missing_og:
         print("WARNING: Open Graph images missing (run tools/build_og.py):", ", ".join(sorted(set(missing_og))))
 

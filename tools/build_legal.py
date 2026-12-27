@@ -1,6 +1,6 @@
-"""Build the bilingual sources of the legal pages: src/impressum.html and src/privacy.html (AJ-47, 1-nov-2026).
+"""Build the bilingual sources of the legal pages: src/impressum.html and src/privacy.html (1-nov-2026).
 
-DRAFT, pending legal review (IT-Recht Kanzlei Schutzpaket, D148 2a). Not legal advice. The facts are the ones the site
+The facts are the ones the site
 really uses, checked in the code on 1-nov-2026: GitHub Pages (hosting), Cloudflare (DNS only, no proxy), FormSubmit (the
 contact form, assets/js/contact.js), Zoho Mail (contact@pablodpavon.com), localStorage (theme and the unsent draft of the
 form), self-hosted fonts and charts, no cookies, no analytics. The Impressum repeats the data of searchedby.com/legal/impressum.

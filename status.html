@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Systems status · Pablo Pavon</title>
-<meta name="description" content="Last run, items processed, cost and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.">
+<meta name="description" content="Last run, items processed and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.">
 <meta name="author" content="Pablo Pavon">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://pablodpavon.com/status.html">
@@ -17,7 +17,7 @@
 <meta property="og:locale:alternate" content="es_AR">
 <meta property="og:url" content="https://pablodpavon.com/status.html">
 <meta property="og:title" content="Systems status · Pablo Pavon">
-<meta property="og:description" content="Last run, items processed, cost and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.">
+<meta property="og:description" content="Last run, items processed and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.">
 <meta property="og:image" content="https://pablodpavon.com/assets/og/home-en.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Status of the systems run by Pablo Pavon">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Systems status · Pablo Pavon">
-<meta name="twitter:description" content="Last run, items processed, cost and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.">
+<meta name="twitter:description" content="Last run, items processed and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.">
 <meta name="twitter:image" content="https://pablodpavon.com/assets/og/home-en.png">
 <meta name="twitter:image:alt" content="Status of the systems run by Pablo Pavon">
 <meta name="msvalidate.01" content="26A77F480A2263EBDD3125FC7D7DB2BD">
@@ -46,7 +46,7 @@
    "@id": "https://pablodpavon.com/status.html#webpage",
    "url": "https://pablodpavon.com/status.html",
    "name": "Systems status",
-   "description": "Last run, items processed, cost and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.",
+   "description": "Last run, items processed and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.",
    "inLanguage": "en",
    "isPartOf": {
     "@id": "https://pablodpavon.com/#website"
@@ -58,7 +58,7 @@
     "@id": "https://pablodpavon.com/#person"
    },
    "datePublished": "2026-11-01",
-   "dateModified": "2026-11-01"
+   "dateModified": "2026-12-27"
   },
   {
    "@type": "BreadcrumbList",
@@ -92,8 +92,7 @@
    "jobTitle": "Business Analyst",
    "sameAs": [
     "https://www.linkedin.com/in/pablo-damian-pavon",
-    "https://github.com/pablodpavon",
-    "https://www.upwork.com/freelancers/pablopavon"
+    "https://github.com/pablodpavon"
    ]
   }
  ]
@@ -127,14 +126,32 @@
   <div class="container">
     <a class="cs-back" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>Home</span></a><br>
     <h1>Systems status</h1>
-    <p class="lede">The systems that run on a schedule, with their last run, what they processed, what it cost and whether it worked. A script on my machine reads the logs once a day and publishes this data; nothing is typed in by hand.</p>
-    <p class="st-meta" id="st-meta" hidden></p>
+    <p class="lede">The systems that run on a schedule, with their last run, what they processed and whether it worked. A script on my machine reads the logs once a day and publishes this data; nothing is typed in by hand.</p>
+    <p class="st-meta" id="st-meta">Data generated: <time datetime="2026-12-27T17:31:39Z">27 Dec 2026, 18:31 CET</time></p>
   </div>
 </section>
 
 <div class="container">
 <div class="st-grid" id="st-grid" aria-live="polite">
-  <p class="st-empty"><span>The status data could not be loaded. The file is at <a href="/assets/data/status.json">status.json</a>.</span></p>
+  <article class="st-card">
+    <div class="st-head"><div><h2>Hiring-signal radar · 17 public sources</h2><small>Scheduled LLM scoring pipeline</small></div><span class="st-state ok"><i></i>Running</span></div>
+    <dl class="st-rows"><dt>Last run</dt><dd><time datetime="2026-12-27T08:01:07Z">27 Dec 2026, 09:01 CET</time></dd><dt>Processed</dt><dd>131 items in scope</dd><dt>Schedule</dt><dd>Daily, 08:52 Berlin</dd></dl>
+  </article>
+  <article class="st-card">
+    <div class="st-head"><div><h2>SearchedBy · public web app</h2><small>Live product</small></div><span class="st-state ok"><i></i>Running</span></div>
+    <dl class="st-rows"><dt>Last run</dt><dd><time datetime="2026-12-27T17:31:39Z">27 Dec 2026, 18:31 CET</time></dd><dt>Response</dt><dd>178 ms</dd><dt>Schedule</dt><dd>Health checked once a day</dd></dl>
+    <p class="st-note"><a href="https://searchedby.com/" rel="noopener">Open: searchedby.com</a></p>
+  </article>
+  <article class="st-card">
+    <div class="st-head"><div><h2>AI KPI report, every number verified</h2></div><span class="st-state bad"><i></i>Check</span></div>
+    <dl class="st-rows"><dt>Last run</dt><dd><time datetime="2026-11-23T06:31:32Z">23 Nov 2026, 07:31 CET</time></dd><dt>Processed</dt><dd>21 numbers checked</dd><dt>Cost</dt><dd>US$ 0.0017</dd><dt>Schedule</dt><dd>Paused. It ran on Mondays</dd></dl>
+    <p class="st-note">2026-W47: blocked by the number check. 6 weekly runs, 3 blocked. Paused since 30 Nov 2026, when the AI provider rejected the access key. Synthetic data.</p>
+  </article>
+  <article class="st-card">
+    <div class="st-head"><div><h2>pablodpavon.com</h2><small>Static site, built from source by a script</small></div><span class="st-state ok"><i></i>Running</span></div>
+    <dl class="st-rows"><dt>Last run</dt><dd><time datetime="2026-12-27T17:27:47Z">27 Dec 2026, 18:27 CET</time></dd><dt>Schedule</dt><dd>Updated on every change</dd></dl>
+    <p class="st-note"><a href="https://github.com/pablodpavon/pablodpavon.github.io" rel="noopener">Open: github.com/pablodpavon/pablodpavon.github.io</a></p>
+  </article>
 </div>
 
 <p class="st-how">Sources: the log of each run, a public health check of SearchedBy (a GET to /healthz), status files written by other systems and the date of the last change to this site. Raw data: <a href="/assets/data/status.json">status.json</a>. Generator: <a href="https://github.com/pablodpavon/pablodpavon.github.io/blob/main/tools/status/build_status.py" rel="noopener">build_status.py</a>. The systems and their cases: <a href="/systems.html">Systems</a>.</p>

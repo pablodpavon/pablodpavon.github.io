@@ -79,7 +79,7 @@ CONTRACT = {  # field: (type(s), required)
     "system": (str, True), "title_en": (str, True), "title_es": (str, True), "last_run_utc": (str, True),
     "ok": (bool, True), "items": ((int, float, type(None)), False), "items_label_en": (str, False),
     "items_label_es": (str, False), "cost_usd": ((int, float, type(None)), False),
-    "schedule_en": (str, False), "schedule_es": (str, False), "note": (str, False),
+    "schedule_en": (str, False), "schedule_es": (str, False), "note": (str, False), "note_es": (str, False),
 }
 RESERVED = {"scoring-pipeline", "searchedby", "website"}
 

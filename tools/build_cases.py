@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src" / "proyectos"
 
+SITE_UPDATED = "2026-12-27"        # day of the last review of the texts and figures; set it to the day it goes live
 UPDATED_ES = "octubre de 2026"
 UPDATED_EN = "October 2026"
 MONTHS_ES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
@@ -111,7 +112,7 @@ def page(c):
       {extra}
     </div>
     <div class="cs-facts">{facts}</div>
-    <figure class="cs-shot"><img lang="es" src="../assets/{c['image']}" alt="{c['alt']}" width="1600" height="1000"><img lang="en" src="../assets/{c['image']}" alt="{c['alt_en']}" width="1600" height="1000"></figure>
+    <figure class="cs-shot"><img lang="es" src="../assets/{c['image']}" alt="{c['alt']}" width="1600" height="{c.get('image_h', 1000)}"><img lang="en" src="../assets/{c['image']}" alt="{c['alt_en']}" width="1600" height="{c.get('image_h', 1000)}"></figure>
   </div>
 </section>
 
@@ -190,8 +191,7 @@ AP = dict(
     lede_es="Un control automático para el área de cuentas a pagar de una empresa argentina ficticia: valida CUIT, cruza factura, orden de compra y recepción, y entrega una lista de excepciones con el motivo de cada una.",
     lede_en="An automated control for the payables team of a fictional Argentine company: it validates CUITs, matches invoice, purchase order and goods receipt, and hands over an exception list with the reason for each one.",
     tags=["Python", "pandas", "pytest", "Excel", "CUIT / IVA / CAE", "3-way match"],
-    # D231 (15-nov-2026): the live dashboards left the home, so the "Open the dashboard" button (../index.html#lab-ap) is gone.
-    updated="2026-11-15",
+    updated=SITE_UPDATED,
     facts=[("Sector", "Industry", "Servicios compartidos", "Shared services"),
            ("Mi rol", "My role", "Reglas, análisis y QA", "Rules, analysis and QA"),
            ("Volumen", "Volume", "1.260 facturas", "1,260 invoices"),
@@ -223,8 +223,8 @@ AP = dict(
          + metrics([("good", "1.139", "1,139", "listas para pagar", "ready to pay", "ARS 431,3 M", "ARS 431.3 M"),
                     ("warn", "48", "48", "para revisar", "need review", "ARS 29,4 M", "ARS 29.4 M"),
                     ("crit", "73", "73", "bloqueadas", "blocked", "ARS 39,4 M", "ARS 39.4 M")])
-         + p("El equipo deja de revisar todas las facturas: revisa solo las marcadas, y cada una llega con el motivo escrito.",
-             "The team stops reviewing every invoice: it reviews only the flagged ones, and each arrives with its reason written down.")),
+         + p("El equipo dejaría de revisar todas las facturas: revisaría solo las marcadas, y cada una llegaría con el motivo escrito.",
+             "The team would stop reviewing every invoice: it would review only the flagged ones, and each would arrive with its reason written down.")),
         ("entregables", "Entregables", "Deliverables",
          f'<ul lang="es"><li><code>exceptions.csv</code>: una fila por factura con las reglas que activó.</li><li><code>ap_review.xlsx</code>: estados, reglas, excepciones y totales de control, listo para el equipo.</li><li>Catálogo de reglas documentado y 7 tests automáticos.</li><li>Un dashboard interactivo con filtros por estado y regla.</li></ul>'
          f'<ul lang="en"><li><code>exceptions.csv</code>: one row per invoice with the rules it hit.</li><li><code>ap_review.xlsx</code>: states, rules, exceptions and control totals, ready for the team.</li><li>Documented rule catalogue and 7 automated tests.</li><li>An interactive dashboard with filters by status and rule.</li></ul>'),
@@ -314,20 +314,24 @@ TERM = ('<div class="term"><div class="tb"><i></i><i></i><i></i><span>kpicheck</
 # ---------------------------------------------------------------- AI KPI report: live weekly runs
 
 import json
+import os
 from pathlib import Path
 
-KPI_STATUS = Path.home() / "Documents/UpWork/Web/status_inputs/ai_kpi_report.json"
+# The status file of the report lives outside the repository; without STATUS_INPUTS the published figures below are used.
+KPI_STATUS = Path(os.environ.get("STATUS_INPUTS", "")) / "ai_kpi_report.json"
 KPI_HISTORY = "https://github.com/pablodpavon/ai-kpi-commentary/blob/main/reports/index.md"
-# Fallback tipeado (1-nov-2026): 2 corridas semanales, 1 bloqueada (control de datos), última 2026-W43 publicada.
-KPI_LIVE_FALLBACK = {"date": "2026-11-01", "runs": 2, "blocked": 1, "last_week": "2026-W43",
-                     "last_status": "RELEASED", "numbers": 14}
+# Last good run, as listed in the public run history: 6 weekly runs, 3 blocked, last one 2026-W47.
+KPI_LIVE_FALLBACK = {"date": "2026-11-23", "runs": 6, "blocked": 3, "last_week": "2026-W47",
+                     "last_status": "BLOCKED", "numbers": 21}
 
 
 def kpi_live():
-    """Valores para el bloque "Live". Si el JSON de status no está o no se entiende, usa el fallback."""
+    """Figures of the "Weekly runs" block. Without a readable status file, or if it holds a failed run, the fallback stays."""
     v = dict(KPI_LIVE_FALLBACK)
     try:
         s = json.loads(KPI_STATUS.read_text(encoding="utf-8"))
+        if "run failed" in s["note"].lower():
+            return v
         # note: "2026-W43: RELEASED, 14 numbers checked. 2 weekly runs, 1 blocked. Synthetic data."
         head, hist = s["note"].split(". ")[0], s["note"].split(". ")[1]
         v.update(date=s["last_run_utc"][:10], last_week=head.split(":")[0],
@@ -343,15 +347,19 @@ _ST_ES = "publicada" if _L["last_status"] == "RELEASED" else "bloqueada"
 _ST_EN = "released" if _L["last_status"] == "RELEASED" else "blocked"
 
 KPI_LIVE_SECTION = (
-    "en-vivo", "En vivo", "Live",
-    p(f"El mismo control corre solo cada lunes a las 07:30 (hora de Berlín) sobre un feed semanal sintético. "
-      f"Antes de pedirle el borrador al modelo, un control de datos revisa la carga; más o menos una semana de cada ocho "
-      f"el feed trae un problema sembrado a propósito (un día duplicado, un día faltante, devoluciones cargadas como ventas) "
-      f"y esa semana se bloquea sin llamar al modelo.",
-      f"The same check now runs by itself every Monday at 07:30 (Berlin) on a synthetic weekly feed. "
-      f"Before the model is asked for a draft, a data check reviews the load; about one week in eight the feed carries "
-      f"a problem planted on purpose (a day loaded twice, a missing day, refunds loaded as sales) and that week is blocked "
-      f"without calling the model.")
+    "en-vivo", "Corridas semanales", "Weekly runs",
+    p("El mismo control corrió sobre seis semanas de un feed sintético: las dos primeras a mano, el 1 de noviembre de 2026, "
+      "y las cuatro siguientes solo, los lunes del 2 al 23 de noviembre. "
+      "Antes de pedirle el borrador al modelo, un control de datos revisa la carga. El feed está armado para traer, "
+      "más o menos una semana de cada ocho, un problema sembrado a propósito (un día duplicado, un día faltante, "
+      "devoluciones cargadas como ventas), y esa semana se bloquea sin llamar al modelo. "
+      "En estas seis semanas pasó una vez: faltaba un día.",
+      "The same check ran on six weeks of a synthetic feed: the first two by hand on 1 November 2026, "
+      "the next four by itself, on the Mondays from 2 to 23 November. "
+      "Before the model is asked for a draft, a data check reviews the load. The feed is built to carry, "
+      "about one week in eight, a problem planted on purpose (a day loaded twice, a missing day, "
+      "refunds loaded as sales), and that week is blocked without calling the model. "
+      "In these six weeks it happened once: a missing day.")
     + metrics([("good", str(_L["runs"]), str(_L["runs"]), "corridas semanales", "weekly runs",
                 f"actualizado el {_L['date']}", f"last refreshed {_L['date']}"),
                ("crit", str(_L["blocked"]), str(_L["blocked"]), "bloqueadas", "blocked",
@@ -369,7 +377,7 @@ KPI = dict(
     desc_es="Caso de estudio con datos sintéticos: un modelo de lenguaje redacta el comentario mensual de KPIs y un control verifica cada número antes de publicarlo.",
     alt="Reporte bloqueado: cinco números del comentario no se respaldan con los datos",
     alt_en="Report blocked: five numbers in the commentary are not backed by the data",
-    published="2026-10-13",
+    published="2026-10-13", updated=SITE_UPDATED,
     keywords_es="reporte de KPIs con IA, LLM, verificación de números, reporting financiero, compuerta de publicación, Python",
     keywords_en="AI KPI report, LLM commentary, number verification, financial reporting, release gate, Python",
     h1_es="La IA redacta el reporte. Ningún número sale sin verificar.",
@@ -381,7 +389,7 @@ KPI = dict(
            ("Mi rol", "My role", "Diseño del control y QA", "Control design and QA"),
            ("Volumen", "Volume", "~47.000 órdenes", "~47,000 orders"),
            ("Validación", "Validation", "Compuerta + 22 tests", "Release gate + 22 tests"),
-           ("Frecuencia", "Schedule", "Semanal, lunes 07:30", "Weekly, Mondays 07:30")],
+           ("Frecuencia", "Schedule", "Semanal, noviembre de 2026", "Weekly, November 2026")],
     next=("migracion-de-datos.html", "Migración de datos con conciliación", "Data migration with reconciliation"),
     sections=[
         ("contexto", "Contexto", "Context",
@@ -423,21 +431,21 @@ KPI = dict(
 CASH = dict(
     slug="conciliacion-y-caja", image="proj_cash.jpg", repo="https://github.com/pablodpavon/daily-cash-control",
     title_es="Conciliación y caja diaria automáticas", title_en="Automated daily reconciliation and cash",
-    desc="Case study on synthetic data: bank reconciliation, collections and a 20-day cash forecast that run by themselves every morning.",
-    desc_es="Caso de estudio con datos sintéticos: conciliación bancaria, cobranzas y proyección de caja a 20 días que corren solas cada mañana para una pyme.",
-    alt="Saldo de caja diario con proyección y pendientes marcados cada mañana",
-    alt_en="Daily cash balance with forecast and open items flagged every morning",
-    published="2026-10-20",
+    desc="Case study on synthetic data: bank reconciliation, collections and a 20-day cash forecast, built to run every morning.",
+    desc_es="Caso de estudio con datos sintéticos: conciliación bancaria, cobranzas y proyección de caja a 20 días, pensadas para correr cada mañana en una pyme.",
+    alt="Saldo de caja diario con proyección y pendientes marcados",
+    alt_en="Daily cash balance with forecast and open items flagged",
+    published="2026-10-20", updated=SITE_UPDATED,
     keywords_es="conciliación bancaria automática, cash flow pyme, proyección de caja, cobranzas, Ley 25.413, Python, estudio contable",
     keywords_en="automated bank reconciliation, SME cash flow, cash forecast, collections, Python, GitHub Actions",
     h1_es="La caja del día, conciliada y proyectada antes de que llegue el equipo.",
     h1_en="Today's cash, reconciled and projected before the team arrives.",
-    lede_es="Un proceso que corre solo cada mañana para una distribuidora argentina ficticia: concilia los extractos de dos bancos contra el sistema, marca las cobranzas sin imputar con la factura sugerida, avisa qué clientes están atrasados y proyecta la caja de las próximas cuatro semanas.",
-    lede_en="A process that runs by itself every morning for a fictional Argentine distributor: it reconciles two bank statements against the ERP, flags unbooked receipts with the suggested invoice, lists late customers and projects cash for the next four weeks.",
+    lede_es="Un proceso pensado para correr solo cada mañana en una distribuidora argentina ficticia: concilia los extractos de dos bancos contra el sistema, marca las cobranzas sin imputar con la factura sugerida, avisa qué clientes están atrasados y proyecta la caja de las próximas cuatro semanas.",
+    lede_en="A process built to run by itself every morning for a fictional Argentine distributor: it reconciles two bank statements against the ERP, flags unbooked receipts with the suggested invoice, lists late customers and projects cash for the next four weeks.",
     tags=["Python", "pandas", "pytest", "Excel", "Ley 25.413", "Cash flow", "GitHub Actions"],
     facts=[("Sector", "Industry", "Distribución mayorista", "Wholesale distribution"),
            ("Mi rol", "My role", "Reglas, análisis y QA", "Rules, analysis and QA"),
-           ("Frecuencia", "Frequency", "Todos los días hábiles", "Every business day"),
+           ("Frecuencia", "Frequency", "Pensado para cada día hábil", "Designed for every business day"),
            ("Validación", "Validation", "Saldo del banco + 10 tests", "Bank balance + 10 tests")],
     next=("cuentas-a-pagar.html", "Control de cuentas a pagar", "Accounts payable control"),
     sections=[
@@ -447,8 +455,8 @@ CASH = dict(
          + p("Si falta un día o una celda está mal, se demora la facturación, una cobranza queda sin imputar y el cliente aparece como deudor, o se decide un pago con números viejos.",
              "If they are out for a day or a cell is wrong, invoicing slips, a receipt goes unbooked and the customer shows as overdue, or a payment is decided on old numbers.")),
         ("enfoque", "Enfoque", "Approach",
-         p("Un solo comando, programado para correr cada mañana, toma los movimientos nuevos del banco y el libro de tesorería del sistema, y aplica cinco reglas en orden. Cada movimiento termina en un solo estado, con el motivo escrito.",
-           "One command, scheduled every morning, takes the new bank lines and the ERP treasury book and applies five rules in order. Every line ends in exactly one state, with the reason written down.")
+         p("Un solo comando, pensado para programarse cada mañana, toma los movimientos nuevos del banco y el libro de tesorería del sistema, y aplica cinco reglas en orden. Cada movimiento termina en un solo estado, con el motivo escrito.",
+           "One command, built to be scheduled every morning, takes the new bank lines and the ERP treasury book and applies five rules in order. Every line ends in exactly one state, with the reason written down.")
          + steps([("Gastos bancarios", "Bank charges", "El impuesto a los débitos y créditos y las comisiones se reconocen y se registran solos.", "The tax on bank debits and credits and account fees are recognised and booked automatically."),
                   ("Misma referencia", "Same reference", "Cruza por número de factura, orden de pago o lote. Las tarjetas se concilian netas de comisión, y la comisión queda propuesta como asiento.", "Matches on invoice, payment order or batch number. Card settlements match net of the fee, and the fee is proposed as an entry."),
                   ("Monto y fecha", "Amount and date", "Si no hay referencia: misma cuenta y monto, hasta tres días hábiles de diferencia, uno a uno.", "Without a reference: same account and amount, up to three business days apart, one to one."),
@@ -468,8 +476,8 @@ CASH = dict(
          + metrics([("good", "98,1 %", "98.1%", "conciliado o registrado solo", "reconciled or booked automatically", "último día del período", "last day of the period"),
                     ("warn", "22", "22", "anomalías detectadas", "issues caught", "cobranzas sin imputar, duplicados, montos distintos", "unbooked receipts, duplicates, mismatches"),
                     ("crit", "3", "3", "alertas de caja", "cash alerts", "proyección por debajo del mínimo", "forecast below the minimum")])
-         + p("El equipo deja de armar la conciliación y el cash flow: cada mañana recibe qué está bien, qué hay que corregir y cuánta caja va a haber.",
-             "The team stops building the reconciliation and the cash flow: every morning it gets what is fine, what to fix and how much cash there will be.")),
+         + p("El equipo dejaría de armar la conciliación y el cash flow: cada mañana recibiría qué está bien, qué hay que corregir y cuánta caja va a haber.",
+             "The team would stop building the reconciliation and the cash flow: every morning it would get what is fine, what to fix and how much cash there will be.")),
         ("entregables", "Entregables", "Deliverables",
          '<ul lang="es"><li><code>resumen_diario.md</code>: el resumen de la mañana, listo para mandar por mail o Teams.</li><li><code>exceptions.csv</code>: un pendiente por fila, con el motivo y la factura sugerida.</li><li><code>daily_control.xlsx</code>: pendientes, cuentas por cobrar, proyección de caja y extracto conciliado.</li><li><code>history.csv</code>: la evolución diaria, para un tablero.</li></ul>'
          '<ul lang="en"><li><code>resumen_diario.md</code>: the morning summary, ready to send by email or Teams.</li><li><code>exceptions.csv</code>: one open item per row, with the reason and the suggested invoice.</li><li><code>daily_control.xlsx</code>: open items, receivables, cash forecast and the reconciled statement.</li><li><code>history.csv</code>: the daily trend, for a dashboard.</li></ul>'),
@@ -478,38 +486,36 @@ CASH = dict(
 
 
 # ---------------------------------------------------------------- SearchedBy, formerly GEO Scan (own product, not synthetic)
-# Renamed on 1-nov-2026 (D146/D148 4a); the slug geo-scan stays (it is linked from LinkedIn, Upwork and the sitemap).
-# Tests: 8,000+ since 24-nov-2026 (8,336 on 26-nov-2026 = pipeline 5,132 + web app 3,204). Before: 7,700+ (18-nov) and 5,000+ (9-nov).
-# Languages: the public home of searchedby.com says "5 markets, 2 languages" (19-nov-2026); four AI assistants are asked.
-# Numbers: GEO/Producto_v1 (README, checks.yaml, sampler.py), test suites of 30-oct-2026 (1,919 + 693),
-# and the facts shown on scan.pablodpavon.com (21 checks in the free scan, 8 real sites on 24 Oct).
+# Renamed in November 2026; the slug geo-scan stays, because other pages link to it.
+# Tests: 19,240 passing on 27 Dec 2026 (pipeline 10,884 + web app 8,356), on Python 3.12 and 3.13.
+# Checks, questions and assistants of the free scan: https://searchedby.com/llms.txt, read on 27 Dec 2026.
 GEO = dict(
     slug="geo-scan", image="proj_geo.jpg", repo="https://github.com/pablodpavon/geo-scan-case-study",
-    pill=("Producto con IA · lo desarrollé yo", "AI product · developed by me"),   # HOY-6, 19-nov-2026
+    pill=("Producto con IA · lo desarrollé yo", "AI product · developed by me"),
     repo_label=("Leer el caso en GitHub", "Read the case on GitHub"),
     foot=bi("Lo diseñé y lo desarrollé; hoy se vende junto con NexYn, el otro producto que desarrollé. Sin datos de clientes; el ejemplo usa un negocio ficticio.",
             "I designed and developed it; today it is sold together with NexYn, the other product I developed. No client data; the example uses a fictional business."),
-    updated="2026-12-02",
+    updated=SITE_UPDATED, image_h=720,
     genre="Product case study",
     title_es="SearchedBy: producto con IA", title_en="SearchedBy: an AI product",
-    desc="SearchedBy (formerly GEO Scan), an AI product I designed and developed: it shows how visible a business is in AI search. Built with Claude Code, checked by 8,000+ tests.",
-    desc_es="SearchedBy (antes GEO Scan), producto con IA que diseñé y desarrollé: muestra cuán visible es un negocio en las búsquedas con IA. Hecho con Claude Code y controlado con 8.000+ tests.",
-    alt="Resultado de ejemplo de SearchedBy (antes GEO Scan) para un negocio ficticio: preparación técnica y quién nombran los asistentes de IA",
-    alt_en="SearchedBy (formerly GEO Scan) example result for a fictional business: technical readiness and who AI assistants name",
+    desc="SearchedBy (formerly GEO Scan), an AI product I designed and developed: it shows how visible a business is in AI search. Built with Claude Code, checked by 19,000+ tests.",
+    desc_es="SearchedBy (antes GEO Scan), producto con IA que diseñé y desarrollé: muestra cuán visible es un negocio en las búsquedas con IA. Hecho con Claude Code y controlado con 19.000+ tests.",
+    alt="Resultado de ejemplo de SearchedBy (antes GEO Scan) para un negocio ficticio: cuántas veces lo nombraron ChatGPT y Perplexity a él y a sus competidores, y los tres primeros problemas de su sitio",
+    alt_en="SearchedBy (formerly GEO Scan) example result for a fictional business: how often ChatGPT and Perplexity named it and its competitors, and the first three problems found on its site",
     published="2026-10-31",
     keywords_es="GEO, visibilidad en IA, búsqueda con IA, ChatGPT, Perplexity, Google AI Overviews, producto con IA, Claude Code, QA",
     keywords_en="GEO, AI visibility, AI search, ChatGPT, Perplexity, Google AI Overviews, AI product, Claude Code, QA",
     h1_es="La IA escribió el código. Las reglas y los controles son míos.",
     h1_en="AI wrote the code. The rules and the checks are mine.",
-    lede_es="SearchedBy (antes GEO Scan) muestra a un negocio qué responden ChatGPT, Perplexity y Google con IA cuando un cliente pregunta por su rubro, y qué le falta a su sitio para que lo encuentren. Lo llevé de la idea a producción en unos diez días.",
-    lede_en="SearchedBy (formerly GEO Scan) shows a business what ChatGPT, Perplexity and Google's AI answer when a customer asks about its field, and what its site is missing to be found. I took it from idea to production in about ten days.",
+    lede_es="SearchedBy (antes GEO Scan) muestra a un negocio qué responden ChatGPT, Perplexity, Claude y Google con IA cuando un cliente pregunta por su rubro, y qué le falta a su sitio para que lo encuentren. Lo llevé de la idea a producción en unos diez días.",
+    lede_en="SearchedBy (formerly GEO Scan) shows a business what ChatGPT, Perplexity, Claude and Google's AI answer when a customer asks about its field, and what its site is missing to be found. I took it from idea to production in about ten days.",
     tags=["Claude Code", "Python", "FastAPI", "LLM APIs", "pytest", "GEO / SEO"],
     extra_action=f'<a class="btn" href="https://searchedby.com/">{ICON_NEXT}{bi("Abrir SearchedBy", "Open SearchedBy")}</a>',
     product={"@type": "Organization", "@id": "https://searchedby.com/#org", "name": "SearchedBy", "url": "https://searchedby.com/"},
     facts=[("Tipo", "Type", "Producto que desarrollé", "Product I developed"),
            ("Mi rol", "My role", "Producto, reglas y QA", "Product, rules and QA"),
            ("Idiomas", "Languages", "inglés y español; hebreo en Israel desde el 4-dic", "English and Spanish; Hebrew in Israel since 4 Dec"),
-           ("Validación", "Validation", "8.000+ tests por deploy", "8,000+ tests per deploy")],
+           ("Validación", "Validation", "19.000+ tests antes de código nuevo", "19,000+ tests before new code")],
     next=("reporte-con-ia.html", "Reporte de KPIs con IA verificado", "AI KPI report, verified"),
     sections=[
         ("contexto", "Contexto", "Context",
@@ -519,14 +525,14 @@ GEO = dict(
              "I wanted to test two things: whether I could take a real product to production with AI writing almost all of the code, and whether that visibility could be measured honestly.")),
         ("enfoque", "Cómo funciona", "How it works",
          steps([("Leer el sitio", "Crawl the site",
-                  "21 controles automáticos en el scan gratis: acceso de los bots de IA, datos estructurados, contenido en HTML, consistencia de la empresa.",
-                  "21 automated checks in the free scan: AI bot access, structured data, content in HTML, entity consistency."),
+                  "62 controles automáticos en el scan gratis: acceso de los bots de IA, datos estructurados, contenido en HTML, consistencia de la empresa.",
+                  "62 automated checks in the free scan: AI bot access, structured data, content in HTML, entity consistency."),
                  ("Armar las preguntas", "Build the questions",
                   "El scan detecta el tipo de negocio y arma las preguntas que haría un cliente real, con la ciudad si es un local.",
                   "The scan detects the business type and builds the questions a real customer would ask, with the city for a local business."),
                  ("Preguntarle a la IA", "Ask the AI engines",
-                  "Las preguntas van a los motores por API: ChatGPT, Perplexity, Claude y Google AI Overviews y AI Mode, según el mercado.",
-                  "The questions go to the engines by API: ChatGPT, Perplexity, Claude and Google AI Overviews and AI Mode, depending on the market."),
+                  "Las preguntas van a los motores por API: ChatGPT, Perplexity, Claude y Google AI Overviews, según el mercado.",
+                  "The questions go to the engines by API: ChatGPT, Perplexity, Claude and Google AI Overviews, depending on the market."),
                  ("Clasificar y explicar", "Classify and explain",
                   "Si el negocio aparece, si lo citan o si falta, y quién aparece en su lugar. Una sola respuesta nunca se presenta como puntaje.",
                   "Whether the business is mentioned, cited or missing, and who shows up instead. A single answer is never presented as a score.")])),
@@ -536,23 +542,20 @@ GEO = dict(
          + '<div class="callout">' + bi("Con la IA, el cuello de botella deja de ser escribir código y pasa a ser definir qué es correcto. Ese es trabajo de analista.",
                                          "With AI, the bottleneck moves from writing code to defining what is correct. That is analyst work.") + "</div>"),
         ("validacion", "Cómo sé que está bien", "How I know it is right",
-         checks([("Unos 9.100 tests automáticos (5.248 del pipeline y 3.882 de la web, al 6-dic) en dos versiones de Python antes de cada deploy", "About 9,100 automated tests (5,248 pipeline, 3,882 web app, as of 6 Dec) on two Python versions before every deploy"),
-                 ("Backup antes de cada deploy y comparación archivo por archivo entre la Mac y el servidor", "Backup before every deploy and a file-by-file comparison between my machine and the server"),
+         checks([("Unos 19.200 tests automáticos (10.884 del pipeline y 8.356 de la web, al 27-dic) en dos versiones de Python antes de subir código nuevo", "About 19,200 automated tests (10,884 pipeline, 8,356 web app, as of 27 Dec) on two Python versions before new code goes live"),
+                 ("Backup antes de subir y comparación archivo por archivo de lo subido, entre la Mac y el servidor", "Backup before the upload and a file-by-file comparison of what was uploaded, between my machine and the server"),
                  ("El hebreo salió en Israel el 4-dic y un hablante nativo está revisando todo el texto en vivo; sus correcciones entran a medida que llegan", "Hebrew went live in Israel on 4 Dec, and a native speaker is checking all the live text; corrections go in as they arrive"),
-                 ("Cada resultado gratis lo revisa después una tarea automática, cada seis horas; el informe pago lo revisa una persona antes de mandarlo", "Every free result is reviewed afterwards by an automatic check every six hours; the paid report is reviewed by a person before it is sent")])),
+                 ("Los resultados gratis los revisa después una tarea automática, programada dos veces por día", "Free results are reviewed afterwards by an automatic check, scheduled twice a day")])),
         ("resultado", "Estado", "Status",
-         metrics([("good", "4", "4", "asistentes de IA consultados", "AI assistants asked", "ChatGPT, Perplexity, Claude y Google", "ChatGPT, Perplexity, Claude and Google"),
+         metrics([("good", "4", "4", "asistentes de IA consultados", "AI assistants asked", "ChatGPT, Perplexity, Claude y Google; en Israel, tres, sin Claude", "ChatGPT, Perplexity, Claude and Google; in Israel, three, without Claude"),
                   ("", "8", "8", "sitios reales probados el 24-oct", "real sites tested on 24 Oct", "antes de abrir la beta", "before opening the beta"),
-                  ("", "5", "5", "motores de IA soportados", "AI engines supported", "configurables por mercado", "configurable per market")])
+                  ("", "5", "5", "preguntas de clientes en el scan gratis", "customer questions in the free scan", "en el idioma de los clientes", "in the customers' language")])
          + p("Lanzado en octubre de 2026 y en línea en <a href=\"https://searchedby.com/\">searchedby.com</a> (antes se llamaba GEO Scan). El código es privado; el caso completo está en GitHub.",
              "Launched in October 2026 and live at <a href=\"https://searchedby.com/\">searchedby.com</a> (it was called GEO Scan). The code is private; the full case is on GitHub.")),
     ],
 )
 
-# ---------------------------------------------------------------- AI systems operating model (P1, 1-nov-2026)
-# Paste this block into tools/build_cases.py right before `CASES = (...)`, then add OPS to CASES
-# (suggested order: CASES = (GEO, OPS, CASH, AP, MIG, KPI)). It only uses helpers already in that file
-# (bi, p, checks, metrics, ICON_NEXT). Needs assets/proj_ops.jpg (1600x1000, delivered next to this file).
+# ---------------------------------------------------------------- AI systems operating model
 # Own product, not synthetic: it carries "pill" and "foot" like the GEO case.
 
 OPS_STYLE = """<style>
@@ -642,7 +645,7 @@ def _ops_svg():
     out.append(_svg_text(20, ry + 30, "Registro", "Record", "ttl"))
     out.append(_svg_text(20, ry + 52, "Cada paso escribe aquí antes de contestarme", "Every step writes here before answering me", "tx"))
     cols = [(380, "Diario: una línea con hora de Berlín", "Diary: one line with the Berlin time"),
-            (380, "Log de decisiones: D1 a D155", "Decision log: D1 to D155"),
+            (380, "Log de decisiones: 800+ entradas", "Decision log: 800+ entries"),
             (690, "Pendientes que se abren o cierran", "Open items that open or close"),
             (690, "Checklist y registro de cada deploy", "Checklist and record of each deploy")]
     for k, (cx, es, en) in enumerate(cols):
@@ -656,8 +659,8 @@ def _ops_svg():
 
 
 OPS_FIG = ('<figure class="ops-fig">' + _ops_svg()
-           + '<figcaption>' + bi("Cada cambio, desde una frase hasta un arreglo de seguridad, pasa por el mismo circuito. Solo mi OK lo lleva de la copia de trabajo a producción.",
-                                 "Every change, from one phrase to a security fix, goes through the same loop. Only my OK moves it from the working copy to production.")
+           + '<figcaption>' + bi("Cada cambio de código, desde una frase hasta un arreglo de seguridad, pasa por el mismo circuito. Solo mi OK lo lleva de la copia de trabajo a producción.",
+                                 "Every code change, from one phrase to a security fix, goes through the same loop. Only my OK moves it from the working copy to production.")
            + '</figcaption></figure>')
 
 OPS_DECISION = ('<pre class="code"><span class="c" lang="es"># Una entrada del log de decisiones (recortada; el original está en español)</span>'
@@ -674,7 +677,7 @@ OPS_DECISION = ('<pre class="code"><span class="c" lang="es"># Una entrada del l
 
 _ROWS = [  # status, path, md5 production (prefix), md5 candidate (prefix). From a real checklist of 1-nov, paths shortened.
     ("changed", "app/main.py", "f52da5e8…", "eeb03639…"),
-    ("changed", "app/templates/start.html", "0e543837…", "c485c7a1…"),
+    ("changed", "app/templates/start.html", "0e54383d…", "c485c7a1…"),
     ("changed", "tests/test_flow_steps.py", "6a68b323…", "21ec7c25…"),
     ("new", "app/ux_texts.py", "-", "7cec3eba…"),
     ("new", "tests/test_ux_2026_11_01.py", "-", "264df87f…"),
@@ -693,7 +696,7 @@ OPS = dict(
     extra_action=f'<a class="btn" href="geo-scan.html">{ICON_NEXT}{bi("Ver el caso del producto", "Read the product case")}</a>',
     foot=bi("SearchedBy lo diseñé y lo desarrollé; hoy se vende junto con NexYn. Sin datos ni nombres de clientes; los ejemplos están recortados de los registros del proyecto.",
             "I designed and developed SearchedBy; today it is sold together with NexYn. No client data or names; the examples are trimmed from the project records."),
-    updated="2026-12-02",
+    updated=SITE_UPDATED,
     genre="Engineering case study",
     title_es="Cómo llevo sistemas con IA a producción", title_en="How I ship AI systems",
     desc="How I build and run SearchedBy with Claude Code: numbered decisions, tests first, md5-verified deploys, blind evaluation sets and native language review.",
@@ -711,8 +714,8 @@ OPS = dict(
     tags=["Claude Code", "Python", "pytest", "LLM evaluation", "Deploy verification", "Cost control"],
     facts=[("Tipo", "Type", "Modelo operativo", "Operating model"),
            ("Mi rol", "My role", "Reglas, revisión y OK final", "Rules, review, go-live call"),
-           ("Período", "Period", "Octubre–noviembre de 2026", "October–November 2026"),
-           ("Evidencia", "Evidence", "155 decisiones · 70+ checklists de deploy", "155 decisions · 70+ deploy checklists")],
+           ("Período", "Period", "Octubre–diciembre de 2026", "October–December 2026"),
+           ("Evidencia", "Evidence", "800+ decisiones · 160+ checklists y registros de deploy", "800+ decisions · 160+ deploy checklists and records")],
     next=("geo-scan.html", "SearchedBy: producto con IA", "SearchedBy: an AI product"),
     sections=[
         ("contexto", "Contexto", "Context",
@@ -722,12 +725,12 @@ OPS = dict(
          + p("Con un agente escribiendo el código, mi trabajo pasó a todo lo que lo rodea: saber qué cambió, probar que funciona, que el servidor sea idéntico a lo que probé y cuánto costó cada paso, con varias sesiones cambiando el producto al mismo tiempo. Esta página es el proceso que uso para eso.",
              "With an agent writing the code, my work moved to everything around it: knowing what changed, proving it works, keeping the server identical to what I tested, and knowing what each step cost, while several sessions change the product at the same time. This page is the process I use for that.")),
         ("circuito", "El circuito", "The loop",
-         p("Todo cambio, desde corregir una frase hasta un arreglo de seguridad, pasa por los mismos cinco pasos. Las compuertas lo devuelven a su copia de trabajo; solo mi OK lo pasa a producción. Cada paso deja su rastro en el registro.",
-           "Every change, from fixing one phrase to a security patch, goes through the same five steps. Gates send it back to its working copy; only my OK moves it to production. Every step leaves its trace in the record.")
+         p("Todo cambio de código, desde corregir una frase hasta un arreglo de seguridad, pasa por los mismos cinco pasos. Las compuertas lo devuelven a su copia de trabajo; solo mi OK lo pasa a producción. Cada paso deja su rastro en el registro.",
+           "Every code change, from fixing one phrase to a security patch, goes through the same five steps. Gates send it back to its working copy; only my OK moves it to production. Every step leaves its trace in the record.")
          + OPS_FIG),
         ("decisiones", "Decisiones con número", "Numbered decisions",
-         p("Una sesión se puede compactar o cortar en cualquier momento, y lo que estaba solo en la conversación se pierde. Por eso cada decisión va a un único log con número, fecha, hora y fuente: mis palabras, citadas, o “decisión técnica” cuando el agente decidió dentro de reglas que yo había fijado. Al 1 de noviembre de 2026 el log, que cubre todos mis proyectos y no solo SearchedBy, tenía 155 entradas. Esta es una, recortada:",
-           "A session can be compacted or cut off at any moment, and whatever was only in the conversation is lost. So every decision goes into one log with a number, date, time and source: my words, quoted, or “technical decision” when the agent decided within rules I had set. By 1 November 2026 the log, which covers all my projects and not only SearchedBy, had 155 entries. This is one, trimmed:")
+         p("Una sesión se puede compactar o cortar en cualquier momento, y lo que estaba solo en la conversación se pierde. Por eso cada decisión va a un único log con número, fecha, hora y fuente: mis palabras, citadas, o “decisión técnica” cuando el agente decidió dentro de reglas que yo había fijado. Al 27 de diciembre de 2026 el log, que cubre todos mis proyectos y no solo SearchedBy, tenía más de 800 entradas. Esta es una, recortada:",
+           "A session can be compacted or cut off at any moment, and whatever was only in the conversation is lost. So every decision goes into one log with a number, date, time and source: my words, quoted, or “technical decision” when the agent decided within rules I had set. By 27 December 2026 the log, which covers all my projects and not only SearchedBy, had more than 800 entries. This is one, trimmed:")
          + OPS_DECISION
          + p("El diario hace lo mismo con las acciones: después de cada paso, una línea con la hora de Berlín, cómo quedó y qué sigue. Cualquier sesión, local o en la nube, retoma el trabajo leyendo la carpeta.",
              "The diary does the same for actions: after each step, a line with the Berlin time, the state it was left in and what comes next. Any session, local or in the cloud, picks up the work by reading the folder.")),
@@ -755,15 +758,15 @@ OPS = dict(
          + p("La segunda ronda de arreglos existe porque el set 4 no llegó al objetivo. Un set ya corrido no se vuelve a usar: la ronda siguiente tiene uno nuevo.",
              "The second round of fixes exists because set 4 missed its target. A set that has been run is not reused: the next round gets a new one.")),
         ("idiomas", "Un lector nativo por idioma", "A native reader for every language",
-         p("La interfaz está en inglés, español, alemán y hebreo. Puedo juzgar dos de esos idiomas. Para los otros, el agente primero lee páginas reales en ese idioma (42 páginas en hebreo de 32 dominios para el primer glosario) y arma un glosario versionado donde cada término tiene un nivel de confianza. Revisores nativos contestan preguntas numeradas y agrupadas por pantalla, en un idioma que leen (a uno se le manda todo solo en hebreo), y sus respuestas se convierten en la versión siguiente. Al 1 de noviembre: hebreo v7, alemán v3, español v2.",
-           "The interface is in English, Spanish, German and Hebrew. I can judge two of those. For the others, the agent first reads real pages in that language (42 Hebrew pages from 32 domains for the first glossary) and writes a versioned glossary where every term has a confidence level. Native-speaker reviewers answer numbered questions grouped by screen, in a language they read (one gets everything in Hebrew only), and their answers become the next version. By 1 November: Hebrew v7, German v3, Spanish v2.")
+         p("La interfaz está escrita en inglés, español, alemán y hebreo; las páginas en alemán siguen ocultas. Puedo juzgar dos de esos idiomas. Para los otros, el agente primero lee páginas reales en ese idioma (42 páginas en hebreo de 32 dominios para el primer glosario) y arma un glosario versionado donde cada término tiene un nivel de confianza. Revisores nativos contestan preguntas numeradas y agrupadas por pantalla, en un idioma que leen (a uno se le manda todo solo en hebreo), y sus respuestas se convierten en la versión siguiente. Al 1 de noviembre: hebreo v7, alemán v3, español v2.",
+           "The interface is written in English, Spanish, German and Hebrew; the German pages are still hidden. I can judge two of those languages. For the others, the agent first reads real pages in that language (42 Hebrew pages from 32 domains for the first glossary) and writes a versioned glossary where every term has a confidence level. Native-speaker reviewers answer numbered questions grouped by screen, in a language they read (one gets everything in Hebrew only), and their answers become the next version. By 1 November: Hebrew v7, German v3, Spanish v2.")
          + p("Un idioma queda oculto hasta su primera revisión nativa. Después, cada frase nueva sin revisar queda anotada para la ronda siguiente, y yo decido si puede salir antes.",
              "A language stays hidden until its first native review. After that, every new phrase without review is listed for the next round, and I decide whether it can go out before then.")),
         ("costo", "El costo se dice antes de gastar", "The cost is stated before it is spent",
          p("Antes de cualquier scan, llamada paga o revisión con agentes, la sesión dice el costo estimado. El 24 de octubre, antes del primer scan real, la estimación con precios de lista oficiales fue de US$ 0,08 a 0,16 por scan de 10 corridas, con los volúmenes de tokens marcados como supuestos. Hoy cada corrida registra tokens, búsquedas y costo: un scan real de 15 corridas costó US$ 0,2333 el 1 de noviembre. Hay topes por scan y por día en el código.",
            "Before any scan, paid API call or review by agents, the session states the estimated cost. On 24 October, before the first real scan, the estimate from official list prices was US$ 0.08 to 0.16 for a scan with 10 engine runs, with token volumes marked as assumptions. Each run now logs tokens, searches and cost: a real scan with 15 runs cost US$ 0.2333 on 1 November. Caps per scan and per day are enforced in code.")
-         + p("La misma regla limita mi propio proceso: como máximo una revisión independiente y un set ciego por deploy. Si el candidato supera con claridad a producción y no tiene errores graves, sale, y los casos de borde van a pendientes.",
-             "The same rule limits my own process: at most one independent review and one blind set per deploy. If the candidate clearly beats production and has no serious errors, it ships, and the edge cases go to the backlog.")),
+         + p("La misma regla limita mi propio proceso: en octubre el tope era una revisión independiente y un set ciego por deploy. Si el candidato supera con claridad a producción y no tiene errores graves, sale, y los casos de borde van a pendientes.",
+             "The same rule limits my own process: in October the limit was one independent review and one blind set per deploy. If the candidate clearly beats production and has no serious errors, it ships, and the edge cases go to the backlog.")),
         ("seguridad", "Una auditoría de seguridad independiente", "An independent security review",
          p("Antes de abrir más la beta, una sesión de Claude Code en la nube auditó la web y los scripts de deploy solo desde el repositorio, con una prueba de concepto o un test donde se podía armar. Encontró 14: 2 altos, 6 medios y 6 bajos. Otra sesión en la nube corrigió 8, los dos altos incluidos, en su propia rama y con 45 tests nuevos que fallan sobre el código viejo. La rama llegó a producción por el checklist de siempre, y después del deploy pasaron 35 tests de seguridad en el propio servidor.",
            "Before opening the beta wider, a Claude Code session in the cloud audited the web app and the deploy scripts from the repository alone, with a proof of concept or a test wherever one could be built. It found 14: 2 high, 6 medium and 6 low. A second cloud session fixed 8 of them, both highs included, on its own branch and with 45 new tests that fail on the old code. The branch reached production through the usual checklist, and after the deploy 35 security tests passed on the server itself.")
@@ -775,8 +778,8 @@ OPS = dict(
          + '<div class="callout">' + bi("Lo que es mío: las reglas, la evidencia que acepto y la decisión de publicar. El resto se delega, y queda escrito.",
                                          "What I own: the rules, the evidence I accept and the decision to ship. The rest is delegated, and written down.") + "</div>"),
         ("resultado", "Estado", "Status",
-         metrics([("", "155", "155", "decisiones numeradas", "numbered decisions", "en el log, al 1-nov-2026", "in the log, as of 1 Nov 2026"),
-                  ("good", "8.000+", "8,000+", "tests en dos versiones de Python", "tests on two Python versions", "5.132 del pipeline + 3.204 de la web, 26-nov-2026", "5,132 pipeline + 3,204 web app, 26 Nov 2026"),
+         metrics([("", "800+", "800+", "decisiones numeradas", "numbered decisions", "en el log, todos los proyectos, al 27-dic-2026", "in the log, all projects, as of 27 Dec 2026"),
+                  ("good", "19.000+", "19,000+", "tests en dos versiones de Python", "tests on two Python versions", "10.884 del pipeline + 8.356 de la web, 27-dic-2026", "10,884 pipeline + 8,356 web app, 27 Dec 2026"),
                   ("good", "197/197", "197/197", "archivos idénticos, servidor = Mac", "files identical, server = Mac", "30-oct-2026", "30 Oct 2026")])
          + p("Lo que cuesta: cada respuesta del agente tarda uno o dos minutos más porque documenta mientras trabaja, y algunos cambios esperan días a un revisor nativo. Acepto las dos cosas. Es el proceso de una persona para un producto en línea; todavía no lo probé con un equipo.",
              "What it costs: every answer from the agent takes a minute or two longer because it documents as it works, and some changes wait days for a native reviewer. I accept both. This is one person's process for one live product; I have not run it with a team yet.")
@@ -806,7 +809,7 @@ REQ = dict(
     desc_es="Caso de estudio con datos sintéticos: un modelo de lenguaje arma épicas y user stories desde la transcripción de un workshop, y un control en código verifica que cada story cite algo que alguien dijo.",
     alt="Una story bloqueada: su cita no aparece en la transcripción del workshop",
     alt_en="A blocked story: its quote does not appear in the workshop transcript",
-    published="2026-11-01",
+    published="2026-11-01", updated=SITE_UPDATED,
     keywords_es="análisis de negocio, requerimientos, user stories, criterios de aceptación, backlog, trazabilidad, LLM, Jira, Azure DevOps",
     keywords_en="business analysis, requirements, user stories, acceptance criteria, backlog, traceability, LLM, Jira, Azure DevOps",
     h1_es="La IA arma el backlog. Cada story muestra quién la pidió.",
@@ -822,8 +825,8 @@ REQ = dict(
     next=("reporte-con-ia.html", "Reporte de KPIs con IA verificado", "AI KPI report, verified"),
     sections=[
         ("contexto", "Contexto", "Context",
-         p("Pasar un workshop de dos horas a un backlog lleva horas de trabajo. Un modelo de lenguaje hace un buen primer borrador en dos minutos, con un riesgo conocido: una story que suena bien y que nadie en la sala pidió.",
-           "Turning a two-hour workshop into a backlog takes hours. A language model writes a good first draft in two minutes, with a known risk: a story that sounds right and that nobody in the room asked for.")
+         p("Pasar un workshop de dos horas a un backlog lleva horas de trabajo. Un modelo de lenguaje hace un buen primer borrador en menos de dos minutos, con un riesgo conocido: una story que suena bien y que nadie en la sala pidió.",
+           "Turning a two-hour workshop into a backlog takes hours. A language model writes a good first draft in under two minutes, with a known risk: a story that sounds right and that nobody in the room asked for.")
          + p("Un requerimiento inventado cuesta más que uno que falta, porque se estima, se construye y se prueba antes de que alguien pregunte quién lo quería.",
              "An invented requirement costs more than a missing one, because it gets estimated, built and tested before anyone asks who wanted it.")),
         ("enfoque", "Cómo funciona", "How it works",

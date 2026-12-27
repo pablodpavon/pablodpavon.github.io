@@ -144,6 +144,7 @@ html[lang=es] [lang=en], html[lang=en] [lang=es]{display:none!important}
 .win-kpi .v{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:2px}
 .win-kpi .d{font-size:12px;color:var(--good-text);font-weight:550}
 .win-chart{height:230px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:6px}
+.win-note{margin:8px 2px 0;font-size:12px;color:var(--muted)}
 .float{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--sh-2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:13.5px;animation:bob 6s ease-in-out infinite}
 .float b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em}
 .float small{color:var(--muted);font-size:12.5px}

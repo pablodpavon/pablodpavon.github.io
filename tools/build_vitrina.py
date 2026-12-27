@@ -1,10 +1,10 @@
 """Build the bilingual sources of three pages added on 1-nov-2026 (vitrina, part B):
 
-    src/systems.html  -> /systems.html  /es/systems.html   hub "Systems I built and run"
+    src/systems.html  -> /systems.html  /es/systems.html   hub "Systems I built"
     src/status.html   -> /status.html   /es/status.html    Systems status, rendered from /assets/data/status.json
     src/links.html    -> /links.html    /es/links.html     short link-in-bio page for profiles and forms
 
-and, since 15-nov-2026 (D231), the service page
+and, since 15-nov-2026, the service page
 
     src/ai-process-review.html -> /ai-process-review.html  /es/ai-process-review.html   "AI process review" / "Procesos con IA"
 
@@ -15,16 +15,12 @@ and, since 19-nov-2026, the portfolio with every project grouped by kind (source
 GitHub Pages also serves them without the extension (pablodpavon.com/links), so that is the address to share;
 canonical URLs keep .html like the rest of the site. Called by tools/build_site.py, which writes the <head>.
 
-Sources of the numbers on /systems (all already public on this site or verified on 1-nov-2026):
-- 8,000+ tests (8,336 on 26-nov-2026, see /portfolio), 4 AI assistants, 98.1 %, 66 runs, 12 rules, 1,260 invoices, 12 checks, 4,060/6,500, 4 error types,
-  ~47,000 orders: tools/build_cases.py (the published case studies).
-- US$ 0.23 for one full scan: Diario/2026-11-01.md 00:03 (US$ 0.2333, one re-scan with 15 engine runs).
-- 155 decisions: 02_Estrategia_y_Decisiones.md (D1-D155). 197 of 197 files: GEO/CLAUDE.md (deploy of 30-oct).
-- Two background workers: the public https://searchedby.com/healthz answer.
+The numbers on /systems are the ones of the case studies (tools/build_cases.py). SearchedBy: tests, checks and assistants
+as of 27-dec-2026; US$ 0.23 is one full scan with 15 engine runs, on 1-nov-2026.
 """
 from pathlib import Path
 
-from build_cases import ICON_BACK, ICON_GH, ICON_NEXT, bi
+from build_cases import ICON_BACK, ICON_GH, ICON_NEXT, SITE_UPDATED, bi
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLISHED = "2026-11-01"
@@ -34,20 +30,20 @@ STATUS_SRC = GH + "/pablodpavon.github.io/blob/main/tools/status/build_status.py
 
 PAGES = {
     "systems.html": {
-        "title": {"en": "Systems I built and run", "es": "Sistemas que construí y que corren"},
+        "title": {"en": "Systems I built", "es": "Sistemas que construí"},
         "description": {"en": "AI and automation systems by Pablo Pavon: what each one does, what runs on its own, and links to the case study and the code.",
                         "es": "Sistemas de IA y automatización de Pablo Pavon: qué hace cada uno, qué corre solo y links al caso y al código."},
-        "image_alt": {"en": "Systems built and run by Pablo Pavon", "es": "Sistemas construidos y operados por Pablo Pavon"},
+        "image_alt": {"en": "Systems built by Pablo Pavon", "es": "Sistemas construidos por Pablo Pavon"},
         "type": "CollectionPage",
     },
     "status.html": {
         "title": {"en": "Systems status", "es": "Estado de los sistemas"},
-        "description": {"en": "Last run, items processed, cost and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.",
-                        "es": "Última corrida, ítems procesados, costo y estado de los sistemas que Pablo Pavon corre de forma programada, generado una vez por día desde sus logs."},
+        "description": {"en": "Last run, items processed and state of the systems Pablo Pavon runs on a schedule, generated once a day from their logs.",
+                        "es": "Última corrida, ítems procesados y estado de los sistemas que Pablo Pavon corre de forma programada, generado una vez por día desde sus logs."},
         "image_alt": {"en": "Status of the systems run by Pablo Pavon", "es": "Estado de los sistemas que opera Pablo Pavon"},
         "type": "WebPage",
     },
-    "ai-process-review.html": {   # D231 (15-nov-2026): texts from Servicio_Optimizacion_IA/Borradores/Web_Procesos_con_IA_v1.md
+    "ai-process-review.html": {
         "title": {"en": "AI process review", "es": "Procesos con IA"},
         "seo_title": {"en": "AI process review for small teams | Pablo Pavon",
                       "es": "Procesos con IA para equipos chicos | Pablo Pavon"},
@@ -58,7 +54,7 @@ PAGES = {
         "service": {"en": "AI process review", "es": "Revisión de procesos con IA"},
         "published": "2026-11-15",
     },
-    "portfolio.html": {   # 19-nov-2026: Web/Portfolio_proyectos_brief_v1.md
+    "portfolio.html": {
         "title": {"en": "Portfolio", "es": "Portfolio"},
         "seo_title": {"en": "Portfolio: AI projects, products and demos | Pablo Pavon",
                       "es": "Portfolio: proyectos con IA, productos y demos | Pablo Pavon"},
@@ -79,6 +75,7 @@ PAGES = {
 }
 for _p in PAGES.values():
     _p.setdefault("published", PUBLISHED)
+    _p.setdefault("updated", SITE_UPDATED)
 
 ICON = {
     "web": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
@@ -177,15 +174,14 @@ SYN = ("Caso con datos sintéticos", "Case study on synthetic data")
 # links [(href, label es, label en, kind)], feature (full width)
 SYSTEMS = [
     dict(
-        # HOY-6 (Pablo, 19-nov-2026): "ambos NexYn-AI como searchedBy son productos desarrollados por mi"
         chips=[("own", "Producto · lo desarrollé yo", "Product · developed by me"), ("", "Python", "Python"), ("", "FastAPI", "FastAPI"), ("", "LLM APIs", "LLM APIs")],
         title=("SearchedBy: cómo te presentan los asistentes de IA", "SearchedBy: how AI assistants present a business"),
         what=("Muestra a un negocio qué responden ChatGPT, Perplexity, Claude y la IA de Google cuando un cliente pregunta por su rubro, y qué le falta a su sitio para que lo citen.",
               "Shows a business what ChatGPT, Perplexity, Claude and Google's AI answer when a customer asks about its field, and what its site is missing to be cited."),
-        runs=("Cada scan corre en dos procesos de fondo: uno lee el sitio y el otro les pregunta a los motores de IA. La salud del servicio se revisa todos los días en la página de estado.",
-              "Each scan runs on two background workers: one reads the site, the other asks the AI engines. The service health is checked every day on the status page."),
-        figs=[("8.000+", "8,000+", "tests antes de cada deploy", "tests before every deploy"),
-              ("US$ 0,23", "US$ 0.23", "costo de IA de un scan completo reciente", "AI cost of a recent full scan"),
+        runs=("Los scans corren en dos tipos de procesos de fondo: unos leen el sitio y otros les preguntan a los motores de IA. La salud del servicio se revisa todos los días en la página de estado.",
+              "Scans run on two kinds of background workers: some read the site, others ask the AI engines. The service health is checked every day on the status page."),
+        figs=[("19.000+", "19,000+", "tests antes de subir código nuevo", "tests before new code goes live"),
+              ("US$ 0,23", "US$ 0.23", "costo de IA de un scan completo, 1-nov-2026", "AI cost of one full scan, 1 Nov 2026"),
               ("4", "4", "asistentes de IA consultados", "AI assistants asked")],
         links=[("proyectos/geo-scan.html", "Leer el caso", "Read the case", "case"),
                ("https://searchedby.com/", "Abrir SearchedBy", "Open SearchedBy", "ext"),
@@ -195,12 +191,12 @@ SYSTEMS = [
     dict(
         chips=[("", "Método", "Method"), ("", "QA", "QA"), ("", "Claude Code", "Claude Code")],
         title=("Cómo llevo sistemas de IA a producción", "How I ship AI systems"),
-        what=("El método detrás de SearchedBy contado como caso: cada decisión registrada, los tests antes que el código, una checklist y una comparación de archivos por checksum en cada deploy, revisores nativos para cada idioma y el costo de cada corrida a la vista.",
-              "The method behind SearchedBy, written up as a case: every decision logged, tests before code, a checklist and a checksum comparison of every file on each deploy, native-speaker reviewers for each language, and the cost of every run on record."),
+        what=("El método detrás de SearchedBy contado como caso: cada decisión registrada, los tests antes que el código, una checklist y una comparación por checksum de los archivos subidos, revisores nativos para cada idioma y el costo de cada corrida a la vista.",
+              "The method behind SearchedBy, written up as a case: every decision logged, tests before code, a checklist and a checksum comparison of the uploaded files, native-speaker reviewers for each language, and the cost of every run on record."),
         runs=("No agrega nada que corra: documenta cómo se construyen, se despliegan y se controlan los demás sistemas.",
               "It adds nothing that runs: it documents how the other systems are built, deployed and checked."),
-        figs=[("155", "155", "decisiones registradas", "decisions logged"),
-              ("197 de 197", "197 of 197", "archivos iguales en servidor y origen, último control", "files identical on server and source, last check")],
+        figs=[("800+", "800+", "decisiones registradas", "decisions logged"),
+              ("md5", "md5", "archivos subidos comparados, servidor = origen", "uploaded files compared, server = source")],
         links=[("proyectos/ai-systems-operating-model.html", "Leer el caso", "Read the case", "case"),
                (ENG_REPO, "Ver en GitHub", "View on GitHub", "code")],
     ),
@@ -209,8 +205,8 @@ SYSTEMS = [
         title=("Reporte de KPIs con IA que verifica sus números", "AI KPI report that checks its own numbers"),
         what=("Un LLM redacta el comentario de KPIs y un control prueba cada cifra contra los datos: que exista, que sea de la métrica y el período correctos, y que \"subió\" coincida con el dato. Si un número falla, no se publica nada.",
               "An LLM drafts the KPI commentary and a checker tests every figure against the data: it must exist, belong to the right metric and period, and \"rose\" must match the data. If one number fails, nothing is published."),
-        runs=("Una corrida programada genera datos nuevos de la tienda sintética, recalcula los KPIs, redacta el comentario y pasa el control. La última corrida figura en la página de estado.",
-              "A scheduled run generates new data for the synthetic store, recomputes the KPIs, drafts the commentary and runs the check. The last run is on the status page."),
+        runs=("Seis corridas, una por semana de datos del 12 de octubre al 22 de noviembre de 2026; las últimas cuatro, programadas. El control de datos frenó una antes del borrador. En las otras cinco se recalcularon los KPIs, un modelo de lenguaje redactó el comentario y se controló cada número. La última corrida figura en la página de estado.",
+              "Six runs, one per week of data from 12 October to 22 November 2026; the last four ran on a schedule. The data check stopped one before any draft. For the other five, the KPIs were recomputed, a language model drafted the commentary and every number was checked. The last run is on the status page."),
         figs=[("4", "4", "tipos de error que detecta", "error types it detects"),
               ("~47.000", "~47,000", "órdenes en los datos de prueba", "orders in the test data")],
         links=[("proyectos/reporte-con-ia.html", "Leer el caso", "Read the case", "case"),
@@ -231,8 +227,8 @@ SYSTEMS = [
         title=("Conciliación y caja diaria", "Daily reconciliation and cash"),
         what=("Concilia los extractos de dos bancos contra el sistema, marca las cobranzas sin imputar con la factura sugerida, lista los clientes atrasados y proyecta la caja de cuatro semanas.",
               "Reconciles two bank statements against the ERP, flags unbooked receipts with the suggested invoice, lists late customers and projects four weeks of cash."),
-        runs=("Corre cada mañana y deja listos el resumen del día, la lista de pendientes y el Excel de control antes de que llegue el equipo.",
-              "Runs every morning and leaves the daily summary, the open-items list and the control workbook ready before the team arrives."),
+        runs=("Pensado para correr cada mañana: deja listos el resumen del día, la lista de pendientes y el Excel de control antes de que llegue el equipo.",
+              "Built to run every morning: it leaves the daily summary, the open-items list and the control workbook ready before the team arrives."),
         figs=[("98,1 %", "98.1%", "conciliado o registrado solo", "reconciled or booked automatically"),
               ("66", "66", "corridas diarias en el caso de prueba", "daily runs in the test case")],
         links=[("proyectos/conciliacion-y-caja.html", "Leer el caso", "Read the case", "case"),
@@ -243,8 +239,8 @@ SYSTEMS = [
         title=("Control de facturas antes de pagar", "Supplier invoice control before payment"),
         what=("Doce reglas revisan CUIT, duplicados, IVA, orden de compra, recepción y CAE, y clasifican cada factura en pagar, revisar o bloquear.",
               "Twelve rules check tax ID, duplicates, VAT, purchase order, goods receipt and CAE, and sort each invoice into pay, review or block."),
-        runs=("Corre antes de cada corrida de pagos y entrega la lista de excepciones con el motivo de cada una.",
-              "Runs before each payment run and hands over the exception list with the reason for each one."),
+        runs=("Pensado para correr antes de cada corrida de pagos: entrega la lista de excepciones con el motivo de cada una.",
+              "Built to run before each payment run: it hands over the exception list with the reason for each one."),
         figs=[("12", "12", "reglas documentadas", "documented rules"),
               ("1.260", "1,260", "facturas en los datos de prueba", "invoices in the test data")],
         links=[("proyectos/cuentas-a-pagar.html", "Leer el caso", "Read the case", "case"),
@@ -301,7 +297,7 @@ def system_card(s) -> str:
 
 def systems_page() -> str:
     cards = "\n".join(system_card(s) for s in SYSTEMS)
-    return head("Systems I built and run", "systems") + "\n<main>\n" + hero(
+    return head("Systems I built", "systems") + "\n<main>\n" + hero(
         PAGES["systems.html"]["title"],
         "Cada tarjeta dice qué hace el sistema, qué parte corre sin mí y dónde leer el caso y el código. SearchedBy es un producto en producción; los demás casos usan datos sintéticos de empresas ficticias.",
         "Each card says what the system does, which part runs without me, and where to read the case and the code. SearchedBy is a live product; the other cases use synthetic data from fictional companies.",
@@ -312,8 +308,8 @@ def systems_page() -> str:
 {cards}
 </div>
 <div class="sys-foot">
-  <p lang="es">La última corrida, lo que procesó, cuánto costó y si terminó bien: una página que se genera sola una vez por día desde los logs.</p>
-  <p lang="en">Last run, what it processed, what it cost and whether it worked: a page that rebuilds itself once a day from the logs.</p>
+  <p lang="es">La última corrida, lo que procesó y si terminó bien: una página que se genera sola una vez por día desde los logs.</p>
+  <p lang="en">Last run, what it processed and whether it worked: a page that rebuilds itself once a day from the logs.</p>
   <a class="btn btn-brand" href="status.html">{ICON_NEXT}{bi('Estado de los sistemas', 'Systems status')}</a>
 </div>
 </div>
@@ -321,18 +317,16 @@ def systems_page() -> str:
 """ + foot(bi("Los casos marcados usan datos sintéticos y empresas ficticias.", "Cases marked as such use synthetic data and fictional companies."))
 
 
-# ------------------------------------------------------------------ /ai-process-review (D231, 15-nov-2026)
-# Texts: Servicio_Optimizacion_IA/Borradores/Web_Procesos_con_IA_v1.md (ES and EN, as written there). No prices,
-# no unmeasured figures, the pilot client is anonymised ("a construction supervision firm in Israel").
+# ------------------------------------------------------------------ /ai-process-review
+# No prices and no unmeasured figures.
 ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg>'
-# OP-P17 (NX-11a, D237): since nexyn-ai.com went live (19-nov-2026), this page sends companies to NexYn; the pilot case stays
-# (NexYn names nobody outside its legal pages). Spanish goes to /es/, English to the root.
+# This page sends companies to NexYn: Spanish goes to /es/, English to the root.
 NEXYN_ES, NEXYN_EN = "https://nexyn-ai.com/es/", "https://nexyn-ai.com/"
 ICON_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>'
 
 PR_FOR = [
-    ("Equipos de 3 a 50 personas donde todo pasa por el dueño o por una sola persona.",
-     "Teams of 3 to 50 people where everything goes through the owner or one person."),
+    ("Empresas de 1 a 50 personas donde todo pasa por el dueño o por una sola persona.",
+     "Companies of 1 to 50 people where everything goes through the owner or one person."),
     ("El mismo informe, liquidación o reporte se arma a mano todos los meses.",
      "The same report, statement or summary is built by hand every month."),
     ("La información del campo o de los clientes llega tarde, por WhatsApp o por mail, y alguien la ordena después.",
@@ -372,8 +366,8 @@ PR_FAQ = [
      "No necesito contraseñas. El inventario se hace con los datos de terceros reemplazados, y lo que toca temas legales va como preguntas para tu abogado.",
      "I don't need passwords. The inventory is done with third-party details replaced, and anything legal goes as questions for your lawyer."),
     ("¿Cuánto tiempo me lleva a mí?", "How much of my time does it take?",
-     "Contestar unas preguntas, pegar una tarea en tu IA y decidir. En la implementación, unas horas repartidas en dos o tres semanas.",
-     "Answering a few questions, pasting one task into your AI, and deciding. During the setup, a few hours spread over two or three weeks."),
+     "Contestar unas preguntas, pegar una tarea en tu IA y decidir. En la implementación, unas horas en total; las fechas se acuerdan antes de empezar.",
+     "Answering a few questions, pasting one task into your AI, and deciding. During the setup, a few hours in total; the dates are agreed before we start."),
     ("¿Y si después no estás?", "What if you're not around later?",
      "Todo queda en tu cuenta, con backup y documentado para que lo siga otra persona.",
      "Everything stays in your account, backed up and documented so someone else can carry on."),
@@ -459,17 +453,8 @@ def process_page() -> str:
 # One page with every project, grouped by what it is: client work described without the client's name, my own
 # products and tools, prototypes, demos on synthetic data, and what I can build that I have not built for a client yet.
 # Nothing invented: a real project keeps its full size, a demo says it is a demo, an offer says it is an offer.
-# Sources of the figures (checked on 19-nov-2026):
-# - pilot: ~12 h and 7 decisions, already public on /ai-process-review; 25 claims, 21 confirmed and 4 corrected by an
-#   independent check before delivery (work log of 15-nov-2026).
-# - migration: 116 sessions on one computer and ~80 pastes in the first plan (independent review, 15-nov-2026).
-# - SearchedBy: 8,000+ tests (8,336 on 26-nov-2026: 5,132 pipeline + 3,204 web app);
-#   21 automated checks and the four assistants: the public home of https://searchedby.com/ (19-nov-2026).
-# - control tower: 13 projects in its database (19-nov-2026).
-# - KPI report: 4 error types, as in its case study; the runs themselves are on /status.
-# - own automations: 15 recurring scheduled tasks + 2 LaunchAgents (19-nov-2026); the four cards follow their prompts.
-#   The personal-finance task stays out (its prompt says the data is private).
-# - field app: 230 tests (npm test, 19-nov-2026) and a 36-screen check as a new phone (18-nov-2026).
+# Figures reviewed on 27-dec-2026: SearchedBy, 19,240 tests passing and 62 checks (https://searchedby.com/llms.txt);
+# KPI report, six runs in its public history; own automations, more than 15 recurring tasks.
 ICON_EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
 
 PF_KIND = {  # chip class, es, en
@@ -494,7 +479,7 @@ PF_CLIENT = [
         links=[("ai-process-review.html#caso-piloto", "Leer el caso piloto", "Read the pilot case", "case")],
     ),
     dict(
-        id="migracion", kind="client", status=("En curso", "In progress"), stack=["Claude Code", "Google Docs"],
+        id="migracion", kind="client", status=("Plan entregado", "Plan delivered"), stack=["Claude Code", "Google Docs"],
         title=("La IA de todo un equipo, pasada a un solo proyecto de Claude Code",
                "A whole team's AI work, moved into one Claude Code project"),
         what=("Para la misma firma. El plan pasa sus chats, sus proyectos de Claude, las tareas de Cowork y 116 sesiones guardadas en una computadora a un solo proyecto de Claude Code, con una carpeta por área. Cuando una conversación se llena, deja escrito su traspaso y sigue en una nueva.",
@@ -503,7 +488,7 @@ PF_CLIENT = [
                 "The plan blocks deletions and keeps a local copy from day one. An independent review of the first version found it asked the owner for about 80 text pastes; I rebuilt it so the AI writes most handovers from the history and the data export."),
         figs=[],
         links=[],
-        note=("En curso: lo cuento entero cuando termine.", "In progress: I will write it up in full when it is done."),
+        note=("Lo cuento entero cuando termine la mudanza.", "I will write it up in full when the move is done."),
     ),
 ]
 
@@ -513,12 +498,12 @@ PF_OWN = [
         stack=["Python", "FastAPI", "Stripe", "LLM APIs"],
         title=("SearchedBy: qué dicen las IA cuando alguien busca lo que vendés",
                "SearchedBy: what AI assistants say when someone looks for what you sell"),
-        what=("Un chequeo gratis que les hace a ChatGPT, Perplexity, Claude y la IA de Google las preguntas que haría un cliente, y muestra si nombran a tu negocio o a tu competencia. Después ofrece un informe pago, que se cobra con Stripe. Lo diseñé y lo desarrollé con Claude Code; hoy se vende junto con NexYn, el otro producto que desarrollé.",
-              "A free check that asks ChatGPT, Perplexity, Claude and Google's AI the questions a customer would ask, and shows whether they name your business or your competitors. It then offers a paid report, charged through Stripe. I designed and developed it with Claude Code; today it is sold together with NexYn, the other product I developed."),
-        checks=("Antes de cada versión corren más de 8.000 pruebas automáticas, y las subidas se ensayan primero en una copia descartable, con la vuelta atrás incluida. Cada seis horas, otra tarea revisa los resultados nuevos sin gastar en las APIs y marca cualquier error grave; el informe pago, además, lo revisa una persona antes de mandarlo.",
-                "More than 8,000 automated tests run before every release, and releases are rehearsed first on a throwaway copy, rollback included. Every six hours, another task reviews the new results without spending on the APIs and flags any serious error; the paid report is also reviewed by a person before it is sent."),
-        figs=[("8.000+", "8,000+", "pruebas automáticas antes de cada versión", "automated tests before every release"),
-              ("21", "21", "controles automáticos en el chequeo gratis", "automated checks in the free scan"),
+        what=("Un chequeo gratis que les hace a ChatGPT, Perplexity, Claude y la IA de Google las preguntas que haría un cliente, y muestra si nombran a tu negocio o a tu competencia. Después ofrece un informe pago, que se cobra en línea. Lo diseñé y lo desarrollé con Claude Code; hoy se vende junto con NexYn, el otro producto que desarrollé.",
+              "A free check that asks ChatGPT, Perplexity, Claude and Google's AI the questions a customer would ask, and shows whether they name your business or your competitors. It then offers a paid report, charged online. I designed and developed it with Claude Code; today it is sold together with NexYn, the other product I developed."),
+        checks=("Antes de subir código nuevo corren más de 19.000 pruebas automáticas, y las subidas se ensayan primero en una copia descartable, con la vuelta atrás incluida. Dos veces por día, otra tarea revisa los resultados nuevos sin gastar en las APIs y marca cualquier error grave.",
+                "More than 19,000 automated tests run before new code goes live, and releases are rehearsed first on a throwaway copy, rollback included. Twice a day, another task reviews the new results without spending on the APIs and flags any serious error."),
+        figs=[("19.000+", "19,000+", "pruebas automáticas antes de subir código nuevo", "automated tests before new code goes live"),
+              ("62", "62", "controles automáticos en el chequeo gratis", "automated checks in the free scan"),
               ("4", "4", "asistentes de IA consultados", "AI assistants asked")],
         links=[("https://searchedby.com/", "Abrir SearchedBy", "Open SearchedBy", "ext"),
                ("proyectos/geo-scan.html", "Leer el caso", "Read the case", "case"),
@@ -530,11 +515,11 @@ PF_OWN = [
         stack=["Python", "Cloudflare Workers", "Claude Code"],
         title=("NexYn: automatización de procesos para pymes, con o sin IA",
                "NexYn: process automation for small businesses, with or without AI"),
-        what=("Un sitio y un servicio para empresas de 3 a 50 personas, de cualquier país: primera lectura gratis por escrito en 48 horas hábiles, diagnóstico y armado en la cuenta del cliente. Lo desarrollé yo y está en línea en español e inglés desde el 19 de noviembre.",
-              "A website and a service for companies of 3 to 50 people, in any country: a free first reading in writing within 48 business hours, a diagnostic, and the setup in the client's own account. I developed it, and it has been live in Spanish and English since 19 November."),
-        checks=("196 pruebas automáticas en el sitio, una prueba que impide publicar precios y nada se envía ni se borra sin el OK del cliente.",
-                "196 automated tests on the site, a test that blocks publishing prices, and nothing is sent or deleted without the client's OK."),
-        figs=[("196", "196", "pruebas automáticas", "automated tests"),
+        what=("Un sitio y un servicio para empresas de 1 a 50 personas, de cualquier país: primera lectura gratis por escrito en 48 horas hábiles, diagnóstico y armado en la cuenta del cliente. Lo desarrollé yo y está en línea en español e inglés desde el 19 de noviembre.",
+              "A website and a service for companies of 1 to 50 people, in any country: a free first reading in writing within 48 business hours, a diagnostic, and the setup in the client's own account. I developed it, and it has been live in Spanish and English since 19 November."),
+        checks=("Más de 190 pruebas automáticas en el sitio, una prueba que impide publicar precios y nada se envía ni se borra sin el OK del cliente.",
+                "190+ automated tests on the site, a test that blocks publishing prices, and nothing is sent or deleted without the client's OK."),
+        figs=[("190+", "190+", "pruebas automáticas", "automated tests"),
               ("48 h", "48 h", "hábiles para la primera lectura gratis", "business hours for the free first reading")],
         links=[((NEXYN_ES, NEXYN_EN), "Abrir NexYn", "Open NexYn", "ext")],
         feature=True,
@@ -562,17 +547,17 @@ PF_OWN = [
               "A private dashboard where I see, project by project, what each AI session has open, what is on me and what is waiting on someone else. Decisions are answered with one button, and the answer reaches the session that asked."),
         checks=("Cada sesión actualiza su tema antes de contestarme, y cada cambio lleva la versión que leyó, así dos sesiones no se pisan. Un botón vale solo para esa decisión y para nada más.",
                 "Each session updates its topic before answering me, and every write carries the version it read, so two sessions never overwrite each other. A button counts for that one decision and nothing else."),
-        figs=[("13", "13", "proyectos en un solo tablero", "projects on one board")],
+        figs=[("1", "1", "tablero para todos mis proyectos", "board for all my projects")],
         links=[],
         note=("Es privado: lo muestro en una llamada.", "It is private: I can show it on a call."),
     ),
     dict(
-        id="reporte-kpi", kind="own", kind_label=("Sistema propio", "My own system"), status=("Corre solo cada lunes", "Runs every Monday"),
+        id="reporte-kpi", kind="own", kind_label=("Sistema propio", "My own system"), status=("6 reportes semanales, noviembre de 2026", "6 weekly reports, November 2026"),
         stack=[("syn", "Datos sintéticos", "Synthetic data"), "Python"],
         title=("Un reporte de KPIs que redacta la IA y se frena si un número no cierra",
                "A KPI report drafted by AI that stops when a number is off"),
-        what=("Cada lunes a las 7:30, una tarea programada genera la semana de una tienda ficticia, recalcula los KPIs y le pide a un modelo de lenguaje el comentario. Antes de publicarlo, prueba cada cifra contra los datos.",
-              "Every Monday at 7:30, a scheduled job generates the week for a fictional store, recomputes the KPIs and asks a language model for the commentary. Before releasing it, it tests every figure against the data."),
+        what=("Una tarea programada genera la semana de una tienda ficticia, recalcula los KPIs y le pide a un modelo de lenguaje el comentario. Antes de publicarlo, prueba cada cifra contra los datos. Las corridas cubren seis semanas de datos, del 12 de octubre al 22 de noviembre de 2026: tres reportes se publicaron y tres se bloquearon.",
+              "A scheduled job generates the week for a fictional store, recomputes the KPIs and asks a language model for the commentary. Before releasing it, it tests every figure against the data. The runs cover six weeks of data, from 12 October to 22 November 2026: three reports were released and three were blocked."),
         checks=("Antes de llamar al modelo, un control de la carga frena la semana si los datos vienen mal, por ejemplo un día cargado dos veces. Después, si una cifra del texto no existe, es de otra métrica o de otro período, o dice que algo subió cuando bajó, no se publica nada.",
                 "Before the model is called, a load check stops the week if the data is wrong, for example a day loaded twice. Then, if a figure in the text does not exist, belongs to another metric or period, or says something rose when it fell, nothing is released."),
         figs=[("4", "4", "tipos de error que detecta", "error types it detects")],
@@ -581,8 +566,7 @@ PF_OWN = [
     ),
 ]
 
-PF_AUTO = [  # 19-nov-2026, Pablo: "subir más automatizaciones". Real scheduled tasks on his Mac (list_scheduled_tasks): 15 recurring
-    # tasks plus 2 LaunchAgents (status page, KPI report). Job-search and LinkedIn tasks are left out on purpose.
+PF_AUTO = [  # real scheduled tasks
     dict(
         id="plataformas", kind="own", kind_label=("Automatización propia", "My own automation"), status=("Dos veces por día", "Twice a day"),
         stack=["Claude Code", "Chrome", "Gmail"],
@@ -591,25 +575,25 @@ PF_AUTO = [  # 19-nov-2026, Pablo: "subir más automatizaciones". Real scheduled
               "Twice a day, a task reads the messages and orders on the freelance platforms and in the mail. Each new item gets a verdict (reply, wait, decline or likely scam) with its reason and, when a reply makes sense, the draft is ready."),
         checks=("Solo lectura: no inicia sesión, no acepta ni envía nada, y frena ante cualquier verificación. Una respuesta sale recién cuando contesto \"ok\".",
                 "Read-only: it doesn't log in, accept or send anything, and it stops at any verification check. A reply goes out only after I answer \"ok\"."),
-        figs=[("4", "4", "plataformas en la web, más el mail", "platforms on the web, plus the mail")],
+        figs=[("5", "5", "plataformas en la web, más el mail", "platforms on the web, plus the mail")],
     ),
     dict(
         id="estado", kind="own", kind_label=("Automatización propia", "My own automation"), status=("Cada mañana", "Every morning"),
         stack=["Python", "GitHub Pages"],
         title=("Una página que dice si todo corrió", "A page that says whether everything ran"),
-        what=("Cada mañana, un script lee los registros de los sistemas que corren solos y publica, para cada uno, la última corrida, lo que procesó, cuánto costó y si terminó bien. Nadie carga nada a mano.",
-              "Every morning, a script reads the logs of the systems that run on their own and publishes, for each one, the last run, what it processed, what it cost and whether it worked. Nobody types anything in."),
+        what=("Cada mañana, un script lee los registros de los sistemas que corren solos y publica, para cada uno, la última corrida, lo que procesó y si terminó bien. Nadie carga nada a mano.",
+              "Every morning, a script reads the logs of the systems that run on their own and publishes, for each one, the last run, what it processed and whether it worked. Nobody types anything in."),
         checks=("Un dato con más de 48 horas aparece marcado como viejo, y solo se publica desde la rama principal sin otros cambios pendientes, para que no se cuele nada más.",
                 "Any figure older than 48 hours is flagged as stale, and it only publishes from the main branch with nothing else pending, so no other change slips through."),
         figs=[],
         links=[("status.html", "Ver la página de estado", "See the status page", "go")],
     ),
     dict(
-        id="ferias", kind="own", kind_label=("Automatización propia", "My own automation"), status=("Cada lunes y dos veces por día", "Mondays and twice a day"),
+        id="ferias", kind="own", kind_label=("Automatización propia", "My own automation"), status=("Cada semana y cada día", "Weekly and daily"),
         stack=["Claude Code", "Todoist", "Gmail"],
         title=("Ferias: buscar, anotar y seguir las respuestas", "Markets: find them, log them, follow up"),
-        what=("Para un negocio chico que vende en ferias de Berlín. Cada lunes busca mercados y ferias nuevos, los anota con fecha y precio, crea hasta cinco tareas y deja hasta cinco mails de inscripción como borrador. Dos veces por día revisa las respuestas de organizadores y proveedores y avisa qué llegó.",
-              "For a small business that sells at Berlin markets. Every Monday it looks for new markets and fairs, logs them with date and price, creates up to five tasks and leaves up to five sign-up emails as drafts. Twice a day it checks replies from organisers and suppliers and says what came in."),
+        what=("Para un negocio chico que vende en ferias de Berlín. Una vez por semana busca mercados y ferias nuevos, los anota con fecha y precio, crea hasta cinco tareas y deja hasta cinco mails de inscripción como borrador. Una vez por día revisa las respuestas de organizadores y proveedores y avisa qué llegó.",
+              "For a small business that sells at Berlin markets. Once a week it looks for new markets and fairs, logs them with date and price, creates up to five tasks and leaves up to five sign-up emails as drafts. Once a day it checks replies from organisers and suppliers and says what came in."),
         checks=("Nunca se inscribe, compra, completa formularios ni manda mensajes: busca, anota y prepara. El mail lo manda una persona.",
                 "It never signs up, buys, fills in forms or sends messages: it searches, logs and prepares. A person sends the email."),
         figs=[],
@@ -620,8 +604,8 @@ PF_AUTO = [  # 19-nov-2026, Pablo: "subir más automatizaciones". Real scheduled
         title=("Una memoria que se ordena sola de noche", "A memory that tidies itself every night"),
         what=("La configuré para que, a las 2 de la mañana, varios agentes lean las conversaciones de IA del día, sumen a la memoria de cada proyecto lo que se aprendió y corrijan lo que resultó falso. A la mañana, la IA arranca sabiendo lo de ayer.",
               "I set it up so that at 2 a.m. several agents read the day's AI conversations, add what was learned to each project's memory and fix what turned out to be wrong. In the morning, the AI starts out knowing what happened yesterday."),
-        checks=("Hace un respaldo antes de tocar nada, nunca borra una nota, controla que no se cuele ninguna clave y deja en espera las reglas generales hasta mi OK.",
-                "It backs up before touching anything, never deletes a note, checks that no key or password slips in, and holds general rules until I approve them."),
+        checks=("Hace un respaldo antes de tocar nada, nunca borra una nota, controla que no se cuele ninguna clave y guarda una copia de las reglas generales antes de sumarles algo.",
+                "It backs up before touching anything, never deletes a note, checks that no key or password slips in, and saves a copy of the general rules before adding to them."),
         figs=[],
     ),
 ]
@@ -677,7 +661,7 @@ PF_OFFERS = [  # title es, en, text es, en, (prefix es, link text es, prefix en,
     ("Tu IA, en un solo lugar", "One place for your AI work",
      "Chats, proyectos y tareas de Claude o ChatGPT en un solo proyecto, con backup cada noche y envíos bloqueados por defecto.",
      "Chats, projects and tasks from Claude or ChatGPT in one project, with a nightly backup and sending blocked by default.",
-     ("Sale de la ", "migración en curso", "Built from ", "the migration in progress", "migracion")),
+     ("Sale del ", "plan de migración", "Built from ", "the migration plan", "migracion")),
     ("Informes que se frenan si algo no cierra", "Reports that stop when something is off",
      "El informe mensual que hoy armás a mano, redactado por la IA y controlado número por número antes de salir.",
      "The monthly report you build by hand today, drafted by AI and checked number by number before it goes out.",
@@ -706,9 +690,9 @@ PF_GROUPS = [  # id, kicker es, en, heading es, en, intro es, en, items
      "Qué se hizo, con qué y cómo se controló. Los resultados medidos se publican cuando existan.",
      "What was done, with what, and how it was checked. Measured results get published once they exist.", PF_CLIENT),
     ("construidos", "Productos y herramientas que construí", "Products and tools I built",
-     "Lo que construí y sigue andando.", "Things I built that keep running.",
-     "Están en producción, corren solos o los uso todos los días.",
-     "They are live, run on their own, or I use them every day.", PF_OWN),
+     "Lo que construí y uso.", "Things I built and use.",
+     "La mayoría está en producción o en uso diario; cada tarjeta dice en qué estado está.",
+     "Most are live or in daily use; each card says where it stands.", PF_OWN),
     ("automatizaciones", "Automatizaciones propias", "My own automations",
      "Más de 15 tareas que corren solas en mi computadora.", "More than 15 tasks that run on their own on my computer.",
      "Estas cuatro siguen la misma regla que aplico con clientes: leen, ordenan y preparan; enviar, pagar o borrar queda para una persona.",
@@ -835,8 +819,8 @@ def portfolio_page() -> str:
 def status_page() -> str:
     return head("Systems status") + "\n<main>\n" + hero(
         PAGES["status.html"]["title"],
-        "Los sistemas que corren de forma programada, con su última corrida, lo que procesaron, cuánto costó y si terminó bien. Un script en mi máquina lee los logs una vez por día y publica estos datos; nada se carga a mano.",
-        "The systems that run on a schedule, with their last run, what they processed, what it cost and whether it worked. A script on my machine reads the logs once a day and publishes this data; nothing is typed in by hand.",
+        "Los sistemas que corren de forma programada, con su última corrida, lo que procesaron y si terminó bien. Un script en mi máquina lee los logs una vez por día y publica estos datos; nada se carga a mano.",
+        "The systems that run on a schedule, with their last run, what they processed and whether it worked. A script on my machine reads the logs once a day and publishes this data; nothing is typed in by hand.",
         extra='<p class="st-meta" id="st-meta" hidden></p>',
     ) + f"""
 <div class="container">
@@ -854,7 +838,7 @@ def status_page() -> str:
 LINKS = [  # (href, icon, title es, title en, sub es, sub en, extra attrs)
     ("index.html", "web", "Sitio web", "Website", "Servicios, casos y cómo trabajo · pablodpavon.com", "Services, case studies and how I work · pablodpavon.com", ' class="lk-main-link"'),
     ("systems.html", "sys", "Sistemas que construí", "Systems I built", "Qué hace cada uno y qué corre solo", "What each one does and what runs on its own", ""),
-    ("status.html", "pulse", "Estado de los sistemas", "Systems status", "Última corrida, costo y estado", "Last run, cost and state", ""),
+    ("status.html", "pulse", "Estado de los sistemas", "Systems status", "Última corrida y estado", "Last run and state", ""),
     ("portfolio.html", "web", "Portfolio", "Portfolio", "Proyectos, productos y demos", "Projects, products and demos", ""),
     ("https://searchedby.com/", "search", "SearchedBy", "SearchedBy", "Producto con IA que desarrollé", "An AI product I developed", ' rel="noopener"'),
     ("https://github.com/pablodpavon", "gh", "GitHub", "GitHub", "github.com/pablodpavon", "github.com/pablodpavon", ' rel="noopener"'),
