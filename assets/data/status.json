@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_utc": "2026-12-26T08:30:00Z",
+ "generated_utc": "2026-12-27T08:30:06Z",
  "systems": [
   {
    "system": "scoring-pipeline",
@@ -12,15 +12,15 @@
    "schedule_es": "Diario, 08:40 Berlín",
    "kind_en": "Scheduled LLM scoring pipeline",
    "kind_es": "Pipeline programado de puntaje con LLM",
-   "last_run_utc": "2026-12-13T07:43:45Z",
-   "ok": false,
-   "items": 33,
+   "last_run_utc": "2026-12-27T07:57:54Z",
+   "ok": true,
+   "items": 17,
    "cost_usd": 0.0,
-   "duration_s": 219,
+   "duration_s": 112,
    "sources_total": 16,
-   "sources_failed": 1,
-   "note": "1 of 16 sources did not answer; no run in the last 48 h.",
-   "note_es": "1 de 16 fuentes no respondió; sin corridas en las últimas 48 h."
+   "sources_failed": 2,
+   "note": "2 of 16 sources did not answer.",
+   "note_es": "2 de 16 fuentes no respondieron."
   },
   {
    "system": "searchedby",
@@ -28,11 +28,11 @@
    "title_es": "SearchedBy · aplicación web pública",
    "kind_en": "Live product",
    "kind_es": "Producto en producción",
-   "last_run_utc": "2026-12-26T08:30:00Z",
+   "last_run_utc": "2026-12-27T08:30:06Z",
    "ok": true,
    "items": null,
    "cost_usd": null,
-   "latency_ms": 206,
+   "latency_ms": 221,
    "schedule_en": "Health checked once a day",
    "schedule_es": "Salud revisada una vez por día",
    "link": "https://searchedby.com/",
@@ -64,7 +64,7 @@
    "items": null,
    "cost_usd": null,
    "link": "https://github.com/pablodpavon/pablodpavon.github.io",
-   "last_run_utc": "2026-12-23T20:08:10Z",
+   "last_run_utc": "2026-12-27T06:57:51Z",
    "ok": true,
    "note": "",
    "note_es": ""
