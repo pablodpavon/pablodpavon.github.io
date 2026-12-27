@@ -29,7 +29,7 @@
       : t.toLocaleString(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Berlin', timeZoneName: 'short' });
     if (dateOnly) return abs;
     const m = Math.round((Date.now() - t) / 60000);
-    const rel = m < 2 ? T.now : m < 90 ? `${m} ${T.min}` : m < 48 * 60 ? `${Math.round(m / 60)} ${T.h}` : `${Math.round(m / 1440)} ${T.d}`;
+    const rel = m < 2 ? T.now : m < 90 ? `${m}\u00a0${T.min}` : m < 48 * 60 ? `${Math.round(m / 60)}\u00a0${T.h}` : `${Math.round(m / 1440)}\u00a0${T.d}`;
     return `${abs} · ${m < 2 ? rel : es ? `${T.ago} ${rel}` : `${rel} ${T.ago}`}`;
   }
   function dur(s) {

@@ -152,7 +152,7 @@ html[lang=es] [lang=en], html[lang=en] [lang=es]{display:none!important}
 .float .ic svg{width:18px;height:18px}
 .float.f1{left:-56px;bottom:110px}
 .float.f2{right:-48px;top:-26px;animation-delay:-2s}
-.float.f3{left:36%;bottom:-50px;animation-delay:-4s}
+.float.f3{right:5%;bottom:-50px;animation-delay:-4s}
 @keyframes bob{50%{transform:translateY(-8px)}}
 
 /* trust strip */
@@ -624,6 +624,7 @@ footer.site .container{display:block}
 }
 
 /* ---------- about + facts (experience column) ---------- */
+.about{margin-top:20px}
 .about p{margin:0 0 12px;color:var(--ink-2);font-size:15.5px}
 .facts{margin:18px 0 0;display:grid;gap:8px;font-size:14px}
 .facts div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}

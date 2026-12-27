@@ -280,6 +280,61 @@ class Inputs(unittest.TestCase):
         self.assertEqual(bs.input_statuses(self.tmp / "nope"), [])
 
 
+class KpiCard(unittest.TestCase):
+    """The KPI report writes "Weekly" in its file even when it has stopped. The note keeps the format of that program."""
+    WEEKLY = {**Inputs.GOOD, "title_en": "AI KPI report, verified weekly", "title_es": "Reporte, verificado cada semana",
+              "schedule_en": "Weekly, Mondays 07:30 Berlin", "schedule_es": "Semanal, lunes 07:30 Berlín"}
+    FAILED = {**WEEKLY, "last_run_utc": "2026-11-30T06:32:36Z", "ok": False, "items": None, "cost_usd": None,
+              "note": "2026-W48: run failed (AuthenticationError). 6 weekly runs, 3 blocked. Synthetic data."}
+    LATER = dt.datetime(2026, 12, 28, 8, 30, tzinfo=dt.timezone.utc)
+
+    @staticmethod
+    def at(day, note, **more):
+        return {**KpiCard.WEEKLY, "last_run_utc": day + "T06:32:00Z", "note": note + ". 7 weekly runs, 4 blocked. Synthetic data.", **more}
+
+    def assert_stopped(self, card, en, es):
+        self.assertEqual((card["schedule_en"], card["schedule_es"]),
+                         (f"No new report since {en}", f"Sin reportes nuevos desde el {es}"))
+        text = json.dumps(card, ensure_ascii=False).lower()
+        for word in ("mondays", "lunes", "verified weekly", "cada semana", "paused", "en pausa"):
+            self.assertNotIn(word, text)
+
+    def test_a_failed_run_never_brings_weekly_back(self):
+        c = bs.kpi_card(self.FAILED, self.LATER)
+        self.assert_stopped(c, "16 Nov 2026", "16-nov-2026")
+        self.assertEqual(c["note"], "The 30 Nov run failed: the AI provider rejected the access key. "
+                                    "6 weekly runs completed, 3 of them blocked by the checks. Synthetic data.")
+        self.assertEqual(c["note_es"], "La corrida del 30-nov falló: el proveedor de IA rechazó la clave de acceso. "
+                                       "6 corridas semanales completas; los controles frenaron 3. Datos sintéticos.")
+        self.assertEqual(c["last_run_utc"], self.FAILED["last_run_utc"])
+
+    def test_the_text_is_the_same_kind_after_a_pause(self):
+        paused = {**self.FAILED, "last_run_utc": "2026-11-23T06:31:32Z", "schedule_en": "Paused. It ran on Mondays",
+                  "schedule_es": "En pausa. Corría los lunes", "note_es": "En pausa desde el 30-nov-2026.",
+                  "note": "2026-W47: blocked by the number check. 6 weekly runs, 3 blocked. Paused since 30 Nov 2026. Synthetic data."}
+        c = bs.kpi_card({**paused, "cost_usd": 0.0017}, self.LATER)
+        self.assertIsNone(c["cost_usd"])
+        self.assert_stopped(c, "16 Nov 2026", "16-nov-2026")
+        self.assertTrue(c["note"].startswith("The 23 Nov run was blocked by the number check."))
+        self.assertTrue(c["note_es"].startswith("El control de números frenó la corrida del 23-nov."))
+
+    def test_a_blocked_run_is_not_a_report(self):   # the program writes ok = true for a blocked run too
+        d = self.at("2026-12-28", "2026-W52: BLOCKED by the number check (WRONG_DIRECTION), 21 numbers checked")
+        self.assert_stopped(bs.kpi_card(d, self.LATER), "16 Nov 2026", "16-nov-2026")
+
+    def test_a_new_report_shows_the_card_of_the_program(self):
+        d = self.at("2027-01-04", "2027-W53: RELEASED, 20 numbers checked")
+        self.assertEqual(bs.kpi_card(d, dt.datetime(2027, 1, 4, 8, 30, tzinfo=dt.timezone.utc)), {**d, "last_report": "2027-01-04", "cost_usd": None})
+        self.assert_stopped(bs.kpi_card(d, dt.datetime(2027, 1, 13, 8, 30, tzinfo=dt.timezone.utc)), "4 Jan 2027", "4-ene-2027")
+
+    def test_the_last_report_is_remembered_from_the_published_data(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.assertEqual(bs.previous_kpi_report(tmp / "none.json"), bs.KPI_LAST_REPORT)
+        self.assertEqual(bs.previous_kpi_report(write(tmp, "old.json", "{}")), bs.KPI_LAST_REPORT)
+        new = write(tmp, "new.json", json.dumps({"systems": [{"system": "kpi-report", "last_report": "2027-01-04"}]}))
+        self.assertEqual(bs.previous_kpi_report(new), "2027-01-04")
+
+
 class PrivateConfig(unittest.TestCase):
     def test_missing_config_means_no_logs_and_no_extra_words(self):
         self.assertEqual(bs.load_private(Path(tempfile.mkdtemp()) / "none.json"), ([], ()))

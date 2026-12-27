@@ -25,7 +25,7 @@ Site last updated: 2026-12-27.
 - AI process review / Revisión de procesos con IA: An inventory of your recurring work, written by your own AI from a task I send; a review area by area; up to seven decisions, each with a recommended option.
 - One place for your AI work / Tu IA, en un solo lugar: Chats, projects and scheduled tasks moved into one Claude Code project: clear rules, a folder per area, nightly backups, sending and deleting blocked by default.
 - Automations with controls / Automatizaciones con controles: Recurring reports, field notes sorted the same day, reminders to the team as drafts, a check on every draft before it goes out. Each one says whether it ran and alerts you when it fails.
-- Finance processes that run themselves / Procesos de finanzas que corren solos: Bank reconciliation, supplier invoice control, collections and cash forecasting that update themselves every morning, for SMEs and accounting firms.
+- Finance processes that run themselves / Procesos de finanzas que corren solos: Bank reconciliation, supplier invoice control, collections and cash forecasting, built to update every morning, for SMEs and accounting firms.
 - Requirements and process maps / Requerimientos y mapas de procesos: Discovery, user stories with acceptance criteria, functional specs and process maps that IT can build without guessing, and a manual your team can follow.
 - Your team and AI / Tu equipo y la IA: A short, practical course by role, built on your team's real tasks, and a map of who already uses AI and how.
 

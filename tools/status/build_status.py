@@ -10,7 +10,8 @@ Sources
     the cost, the duration and the date are published. Nothing else from that line leaves this machine.
 (b) SearchedBy: one public GET to https://searchedby.com/healthz (only "ok" and the response time are published).
 (c) Web/status_inputs/*.json written by other systems (contract in Web/status_inputs/README.md).
-    Files whose name starts with "_" are examples and are ignored.
+    Files whose name starts with "_" are examples and are ignored. The card of the weekly KPI report says "no new
+    report since <date>" when its last released report is more than 8 days old, whatever its file says (kpi_card).
 (d) The date of the last commit of this site, ignoring the files this script publishes every day.
 
 Pages: with --pages the cards are also written, as plain HTML, inside #st-grid of status.html and es/status.html, so
@@ -370,6 +371,56 @@ def input_statuses(folder: Path) -> list[dict]:
     return out
 
 
+# The KPI report writes its weekly schedule in its file on every run, also when the run fails or releases nothing.
+KPI_SYSTEM = "kpi-report"
+KPI_LAST_REPORT = "2026-11-16"     # last released report (2026-W46) in the public history; newer ones are kept in status.json
+KPI_FRESH_DAYS = 8                 # one week and a day: after that, a weekly report is late
+KPI_HISTORY_RE = re.compile(r"\b(?P<runs>\d+) weekly runs, (?P<blocked>\d+) blocked\b")
+KPI_FAILED_RE = re.compile(r"\brun failed \((?P<err>\w+)\)")
+KPI_BLOCKED_RE = re.compile(r"\bblocked by the (?P<check>number|data) check\b", re.I)
+
+
+def previous_kpi_report(path: Path = OUT) -> str:
+    """Date of the last released report, as published in the last run of this script."""
+    try:
+        systems = json.loads(path.read_text(encoding="utf-8"))["systems"]
+        dates = [s["last_report"] for s in systems if s.get("system") == KPI_SYSTEM and parse_iso(s.get("last_report"))]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        dates = []
+    return max([KPI_LAST_REPORT, *dates])
+
+
+def kpi_card(d: dict, now: dt.datetime, previous: str = KPI_LAST_REPORT) -> dict:
+    """The card of the KPI report. With a recent released report, as its file says; if not, it says since when there is none."""
+    t = parse_iso(d["last_run_utc"])
+    note = d.get("note", "")
+    day = t.astimezone(BERLIN).date()
+    if d["ok"] and "RELEASED" in note:
+        previous = max(previous, day.isoformat())
+    last = dt.date.fromisoformat(previous)
+    d = {**d, "last_report": previous, "cost_usd": None}      # the page does not promise costs, so this card shows none
+    if (now.astimezone(BERLIN).date() - last).days <= KPI_FRESH_DAYS:
+        return d
+    en, es = [], []
+    run_en, run_es = f"{day.day} {MONTHS['en'][day.month - 1]}", f"{day.day}-{MONTHS['es'][day.month - 1]}"
+    failed, blocked, history = KPI_FAILED_RE.search(note), KPI_BLOCKED_RE.search(note), KPI_HISTORY_RE.search(note)
+    if failed:
+        key = failed["err"] == "AuthenticationError"
+        en.append(f"The {run_en} run failed" + (": the AI provider rejected the access key." if key else f" ({failed['err']})."))
+        es.append(f"La corrida del {run_es} falló" + (": el proveedor de IA rechazó la clave de acceso." if key else f" ({failed['err']})."))
+    elif blocked:
+        number = blocked["check"].lower() == "number"
+        en.append(f"The {run_en} run was blocked by the {'number' if number else 'data'} check.")
+        es.append(f"El control de {'números' if number else 'datos'} frenó la corrida del {run_es}.")
+    if history:
+        en.append(f"{history['runs']} weekly runs completed, {history['blocked']} of them blocked by the checks.")
+        es.append(f"{history['runs']} corridas semanales completas; los controles frenaron {history['blocked']}.")
+    return {**d, "title_en": "AI KPI report, every number verified", "title_es": "Reporte de KPIs con IA, cada número verificado",
+            "schedule_en": f"No new report since {last.day} {MONTHS['en'][last.month - 1]} {last.year}",
+            "schedule_es": f"Sin reportes nuevos desde el {last.day}-{MONTHS['es'][last.month - 1]}-{last.year}",
+            "note": " ".join([*en, "Synthetic data."]), "note_es": " ".join([*es, "Datos sintéticos."])}
+
+
 # ------------------------------------------------------------------ (d) the site itself
 def site_status(repo: Path = ROOT) -> dict:
     base = {"system": "website", "title_en": "pablodpavon.com", "title_es": "pablodpavon.com",
@@ -390,12 +441,14 @@ def site_status(repo: Path = ROOT) -> dict:
 
 
 # ------------------------------------------------------------------ assemble
-def build(now: dt.datetime | None = None, logs=None, inputs: Path = INPUTS, repo: Path = ROOT, fetch=fetch_health) -> dict:
+def build(now: dt.datetime | None = None, logs=None, inputs: Path = INPUTS, repo: Path = ROOT, fetch=fetch_health,
+          last_report: str = KPI_LAST_REPORT) -> dict:
     now = now or utc_now()
     systems = []
     for name, fn in (("pipeline", lambda: radar_status(RADAR_LOGS if logs is None else logs, now)),
                      ("searchedby", lambda: searchedby_status(now, fetch)),
-                     ("inputs", lambda: input_statuses(inputs)),
+                     ("inputs", lambda: [kpi_card(d, now, last_report) if d["system"] == KPI_SYSTEM else d
+                                         for d in input_statuses(inputs)]),
                      ("site", lambda: site_status(repo))):
         try:
             res = fn()
@@ -578,7 +631,7 @@ def main(argv=None) -> int:
         print("status: cards written in " + (", ".join(write_pages(data, a.site)) or "no page"))
         return 0
     fetch = (lambda: (False, None, "Not checked in this run.")) if a.offline else fetch_health
-    data = build(inputs=a.inputs, fetch=fetch)
+    data = build(inputs=a.inputs, fetch=fetch, last_report=previous_kpi_report(a.out))
     text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
     if a.stdout:
         sys.stdout.write(text)
