@@ -303,5 +303,24 @@
       "lead": "How I work",
       "url": "https://pablodpavon.com/"
     }
+  },
+  {
+    "slug": "63-percent-fewer-tokens-per-helper",
+    "title": "63% fewer tokens before a helper agent starts work",
+    "description": "A general helper agent used 70,658 tokens on its first call. One with only the 6 tools it needs for code used 25,819. What loads before the work starts, measured.",
+    "date": "2026-12-25",
+    "on_linkedin": true,
+    "linkedin_url": "",
+    "body": [
+      "If your team uses AI agents, part of every start is tools the agent never touches. In my setup, a general helper agent used 70,658 tokens on its first call. A helper with only the 6 tools it needs for code used 25,819, which is 63% less on every start.",
+      "I build my products with Claude Code, and most of the work is done by helper agents, around 200 of them in three days. By my estimate, the helpers used about eight times more than the main conversation.",
+      "A general helper starts with every connector I have: mail, calendar, the browser, my task list. A helper that writes code needs none of those. So I made one that only gets reading, searching, editing and the terminal, and measured both on their first call.",
+      "Other trims were smaller than I expected. Splitting my instruction files saved 1,151 tokens, about 1% of what loads at the start.",
+      "If your team runs AI agents and the bill keeps growing, measure what loads before the work starts. If you want a second look at yours, let's talk."
+    ],
+    "link": {
+      "lead": "Let's talk",
+      "url": "https://pablodpavon.com/"
+    }
   }
 ]
