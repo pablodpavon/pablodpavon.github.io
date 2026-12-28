@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_utc": "2026-12-27T17:31:39Z",
+ "generated_utc": "2026-12-28T08:30:05Z",
  "systems": [
   {
    "system": "scoring-pipeline",
@@ -12,7 +12,7 @@
    "schedule_es": "Diario, 08:52 Berlín",
    "kind_en": "Scheduled LLM scoring pipeline",
    "kind_es": "Pipeline programado de puntaje con LLM",
-   "last_run_utc": "2026-12-27T08:01:07Z",
+   "last_run_utc": "2026-12-28T08:02:29Z",
    "ok": true,
    "items": 131,
    "cost_usd": null,
@@ -28,11 +28,11 @@
    "title_es": "SearchedBy · aplicación web pública",
    "kind_en": "Live product",
    "kind_es": "Producto en producción",
-   "last_run_utc": "2026-12-27T17:31:39Z",
+   "last_run_utc": "2026-12-28T08:30:05Z",
    "ok": true,
    "items": null,
    "cost_usd": null,
-   "latency_ms": 178,
+   "latency_ms": 177,
    "schedule_en": "Health checked once a day",
    "schedule_es": "Salud revisada una vez por día",
    "link": "https://searchedby.com/",
@@ -43,7 +43,7 @@
    "system": "kpi-report",
    "title_en": "AI KPI report, every number verified",
    "title_es": "Reporte de KPIs con IA, cada número verificado",
-   "last_run_utc": "2026-11-30T06:32:36Z",
+   "last_run_utc": "2026-12-28T06:35:09Z",
    "ok": false,
    "items": null,
    "items_label_en": "numbers checked",
@@ -51,9 +51,9 @@
    "cost_usd": null,
    "schedule_en": "No new report since 16 Nov 2026",
    "schedule_es": "Sin reportes nuevos desde el 16-nov-2026",
-   "note": "The 30 Nov run failed: the AI provider rejected the access key. 6 weekly runs completed, 3 of them blocked by the checks. Synthetic data.",
+   "note": "The 28 Dec run failed: the AI provider rejected the access key. 6 weekly runs completed, 3 of them blocked by the checks. Synthetic data.",
    "last_report": "2026-11-16",
-   "note_es": "La corrida del 30-nov falló: el proveedor de IA rechazó la clave de acceso. 6 corridas semanales completas; los controles frenaron 3. Datos sintéticos."
+   "note_es": "La corrida del 28-dic falló: el proveedor de IA rechazó la clave de acceso. 6 corridas semanales completas; los controles frenaron 3. Datos sintéticos."
   },
   {
    "system": "website",
@@ -66,7 +66,7 @@
    "items": null,
    "cost_usd": null,
    "link": "https://github.com/pablodpavon/pablodpavon.github.io",
-   "last_run_utc": "2026-12-27T17:27:47Z",
+   "last_run_utc": "2026-12-27T20:08:57Z",
    "ok": true,
    "note": "",
    "note_es": ""
