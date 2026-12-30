@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_utc": "2026-12-29T08:30:05Z",
+ "generated_utc": "2026-12-30T08:30:03Z",
  "systems": [
   {
    "system": "scoring-pipeline",
@@ -12,7 +12,7 @@
    "schedule_es": "Diario, 08:52 Berlín",
    "kind_en": "Scheduled LLM scoring pipeline",
    "kind_es": "Pipeline programado de puntaje con LLM",
-   "last_run_utc": "2026-12-29T07:59:52Z",
+   "last_run_utc": "2026-12-30T08:00:30Z",
    "ok": true,
    "items": 131,
    "cost_usd": null,
@@ -28,11 +28,11 @@
    "title_es": "SearchedBy · aplicación web pública",
    "kind_en": "Live product",
    "kind_es": "Producto en producción",
-   "last_run_utc": "2026-12-29T08:30:05Z",
+   "last_run_utc": "2026-12-30T08:30:03Z",
    "ok": true,
    "items": null,
    "cost_usd": null,
-   "latency_ms": 160,
+   "latency_ms": 201,
    "schedule_en": "Health checked once a day",
    "schedule_es": "Salud revisada una vez por día",
    "link": "https://searchedby.com/",
