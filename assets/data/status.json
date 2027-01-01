@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_utc": "2026-12-31T08:30:05Z",
+ "generated_utc": "2027-01-01T08:30:04Z",
  "systems": [
   {
    "system": "scoring-pipeline",
@@ -13,14 +13,14 @@
    "kind_en": "Scheduled LLM scoring pipeline",
    "kind_es": "Pipeline programado de puntaje con LLM",
    "last_run_utc": "2026-12-30T08:00:30Z",
-   "ok": true,
+   "ok": false,
    "items": 131,
    "cost_usd": null,
    "duration_s": null,
    "sources_total": 17,
    "sources_failed": 0,
-   "note": "",
-   "note_es": ""
+   "note": "No run in the last 48 h.",
+   "note_es": "Sin corridas en las últimas 48 h."
   },
   {
    "system": "searchedby",
@@ -28,11 +28,11 @@
    "title_es": "SearchedBy · aplicación web pública",
    "kind_en": "Live product",
    "kind_es": "Producto en producción",
-   "last_run_utc": "2026-12-31T08:30:05Z",
+   "last_run_utc": "2027-01-01T08:30:04Z",
    "ok": true,
    "items": null,
    "cost_usd": null,
-   "latency_ms": 231,
+   "latency_ms": 223,
    "schedule_en": "Health checked once a day",
    "schedule_es": "Salud revisada una vez por día",
    "link": "https://searchedby.com/",
